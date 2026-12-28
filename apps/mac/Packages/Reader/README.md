@@ -11,4 +11,4 @@ Font Licenses. `Demo` is an invented paper for `--demo` and the tests.
 reorder news. Send a cookie or a referrer to a paper.
 
 **Tests**: `Paper` with the invented paper: offline, across a restart, signing out, stale news, taking a change
-back. The fonts load.
+back. The fonts load. The window resizes without the layout feeding on its own size.

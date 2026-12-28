@@ -36,13 +36,10 @@ struct DayScreen: View {
 }
 
 private struct EditionPage<End: View>: View {
-    private static var widthForTwoColumns: CGFloat { 760 }
-    private static var widthForLargeLead: CGFloat { 940 }
-
     let edition: Edition
     var isLate = false
     @ViewBuilder let end: End
-    @State private var width: CGFloat = 1000
+    @State private var room = Room.large
 
     var body: some View {
         let (lead, groups) = edition.layout
@@ -70,28 +67,27 @@ private struct EditionPage<End: View>: View {
                 }
                 .font(Theme.end)
             }
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
-            } action: {
-                width = $0
-            }
             .pageFrame()
+        }
+        // The window's width, never the content's: content that is sized by its own width draws itself again and again.
+        .onGeometryChange(for: Room.self) {
+            Room(width: $0.size.width)
+        } action: {
+            room = $0
         }
     }
 
     /// The lead, and the best topic beside it when there is room.
     private func front(_ lead: Edition.Item?, _ group: Edition.TopicGroup?) -> some View {
-        let isWide = width >= Self.widthForTwoColumns
         let layout =
-            isWide
-            ? AnyLayout(HStackLayout(alignment: .top, spacing: 40))
-            : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))
+            room == .narrow
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 28))
+            : AnyLayout(FrontLayout())
         return layout {
             if let lead {
-                LeadStory(story: story(lead), isWide: width >= Self.widthForLargeLead)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                LeadStory(story: story(lead), isWide: room == .large).frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let group { topic(group, isBeside: false).frame(width: isWide ? (width - 40) / 3 : nil) }
+            if let group { topic(group, isBeside: false) }
         }
     }
 
@@ -115,6 +111,45 @@ private struct EditionPage<End: View>: View {
     }
 
     private func story(_ item: Edition.Item) -> Story { Story(day: edition.day, item: item) }
+}
+
+/// How much fits beside each other in the window.
+private enum Room {
+    case narrow
+    case twoColumns
+    /// Two columns, and a large title on the lead.
+    case large
+
+    init(width: CGFloat) {
+        self = width < 824 ? .narrow : width < 1004 ? .twoColumns : .large
+    }
+}
+
+/// The lead on two thirds of the width, the topic on the rest.
+private struct FrontLayout: Layout {
+    private static let spacing: CGFloat = 40
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 1000, height: 0)).width
+        let heights = zip(subviews, Self.columns(width, count: subviews.count))
+            .map { $0.sizeThatFits(ProposedViewSize(width: $1.width, height: nil)).height }
+        return CGSize(width: width, height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, column) in zip(subviews, Self.columns(bounds.width, count: subviews.count)) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + column.x, y: bounds.minY),
+                proposal: ProposedViewSize(width: column.width, height: nil)
+            )
+        }
+    }
+
+    private static func columns(_ width: CGFloat, count: Int) -> [(x: CGFloat, width: CGFloat)] {
+        guard count > 1 else { return [(0, width)] }
+        let third = max(0, (width - spacing) / 3)
+        return [(0, 2 * third), (2 * third + spacing, third)]
+    }
 }
 
 private struct EmptyEdition: View {

@@ -132,3 +132,5 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
 7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.
 8. **The Mac app is signed ad-hoc,** so the data protection keychain refuses it. The
    sign-in is in the login keychain, and macOS may ask once after an update.
+9. **Never size SwiftUI content by its own measured width.** It draws itself forever and hangs the app.
+   Measure the scroll view, or write a `Layout`, as `EditionScreen` does.
