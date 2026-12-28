@@ -7,6 +7,7 @@ export class SyncedValue<Value> {
   private stored: Value
   private waiting: Change<Value>[] = []
   private saving: Promise<void> | undefined
+  private saveCount = 0
 
   constructor(store: Editable<Value>, initial: Value, onChange: () => void) {
     this.store = store
@@ -23,9 +24,10 @@ export class SyncedValue<Value> {
   }
 
   async load(): Promise<void> {
+    const saves = this.saveCount
     const stored = await this.store.load()
-    // A save under way knows better than what was read before it.
-    if (!this.saving) this.stored = stored
+    // A save made meanwhile knows better than what was read before it.
+    if (!this.saving && saves === this.saveCount) this.stored = stored
   }
 
   edit(change: Change<Value>): Promise<void> {
@@ -50,6 +52,7 @@ export class SyncedValue<Value> {
         batch.reduce((value, change) => change(value), current),
       )
       this.waiting = this.waiting.slice(batch.length)
+      this.saveCount++
       this.onChange()
     }
   }
