@@ -3,9 +3,9 @@
 ## Modules
 
 ```
-apps/job  ->  packages/adapters/*  ->  packages/application  ->  packages/domain
-                     |                                               ^
-                     +------------>  packages/contracts  ------------+
+apps/job, apps/web  ->  packages/adapters/*  ->  packages/application  ->  packages/domain
+                               |                                               ^
+                               +------------>  packages/contracts  ------------+
 ```
 
 | Module                                                      | One job                                |
@@ -19,7 +19,8 @@ apps/job  ->  packages/adapters/*  ->  packages/application  ->  packages/domain
 | [store-drive](../packages/adapters/store-drive/README.md)   | Google Drive                           |
 | [notify-zalo](../packages/adapters/notify-zalo/README.md)   | Zalo Bot                               |
 | [llm-claude](../packages/adapters/llm-claude/README.md)     | Claude Code CLI                        |
-| [job](../apps/job/README.md)                                | Wires them together                    |
+| [job](../apps/job/README.md)                                | Wires them together for the morning    |
+| [web](../apps/web/README.md)                                | Shows the paper in the browser         |
 
 To add a source type, write an adapter that implements `FeedReader` and list it in
 `apps/job/src/ports.ts`. Nothing else changes.
@@ -57,11 +58,13 @@ One folder, `Daybreak`. Files are found by hidden tags (`appProperties`), never 
 | File                         | Written by | Kept                                    |
 | ---------------------------- | ---------- | --------------------------------------- |
 | `edition-<day>.json`         | job        | 7 days, then deleted for good           |
-| `job-state.json`             | job        | always, one small file                  |
+| `job-state.json`             | job        | always; also how each source did        |
 | `usage.json`                 | job        | 90 days of token counts                 |
 | `sources.json`, `taste.json` | apps       | always; defaults apply until they exist |
+| `reading.json`               | apps       | read and read later, 7 days             |
 
-The job and the apps never write the same file, so there is nothing to merge.
+The job and the apps never write the same file. Two apps can, so an app never writes back a copy it has
+held: it reads the file, applies one change such as "mark this read", and writes the result.
 
 ## The macOS app
 
@@ -71,8 +74,7 @@ A shell so far: icon, empty main window, update window. See [apps/mac](../apps/m
 ## The public site
 
 [site](../site/README.md) holds the home page and the privacy policy that Google asks for. The Pages
-workflow publishes it at `https://lklong1551019.github.io/Daybreak/`. The web app will join it under
-`/app/`.
+workflow publishes it at `https://lklong1551019.github.io/Daybreak/`, with the web app under `/app/`.
 
 ## Pictures
 

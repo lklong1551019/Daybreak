@@ -2,6 +2,7 @@ import type {
   Article,
   Day,
   Edition,
+  RunReport,
   Settings,
   Source,
   TokenUsage,
@@ -55,6 +56,8 @@ export interface SettingsStore {
 export interface JobState {
   /** The last morning whose digest went out. */
   readonly digestDay?: Day
+  /** How the last printed edition was made, for the apps to show. */
+  readonly report?: RunReport
 }
 
 export interface JobStateStore {

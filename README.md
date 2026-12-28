@@ -13,12 +13,12 @@ reader's taste, saves the edition to Google Drive, and sends the top five over Z
 - **No server**: GitHub Actions runs the job, with a second try at 7 am.
 - **Private data stays private**: news and taste live in Drive, tokens in GitHub secrets.
 
-| Part                                                  | State   |
-| ----------------------------------------------------- | ------- |
-| Morning job (gather, rank, sum up, save, send, purge) | built   |
-| Ranking and summaries by Claude, with a daily limit   | built   |
-| macOS app: icon and update window                     | shell   |
-| Web app, reading the paper on the Mac                 | planned |
+| Part                                                  | State |
+| ----------------------------------------------------- | ----- |
+| Morning job (gather, rank, sum up, save, send, purge) | built |
+| Ranking and summaries by Claude, with a daily limit   | built |
+| Web app: read, read later, sources, tokens            | built |
+| macOS app: icon and update window                     | shell |
 
 ## Try it
 
@@ -28,6 +28,9 @@ Node 24 or newer. The dry run needs no account: it reads the real feeds and prin
 npm ci
 npm run morning:dry-run
 ```
+
+The web app has a demo with an invented paper: `npm run web`, then open
+`http://localhost:5173/Daybreak/app/?demo`.
 
 To run it for real, follow [docs/SETUP.md](docs/SETUP.md).
 

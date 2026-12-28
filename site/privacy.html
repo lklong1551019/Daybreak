@@ -16,16 +16,18 @@
     <p>Last updated: 28 December 2026</p>
     <p>
       Daybreak is a personal newspaper. A scheduled job gathers news, saves it to the reader's
-      Google Drive, and sends a summary over Zalo. This page explains what it does with Google data.
+      Google Drive, and sends a summary over Zalo. A web app shows it. This page explains what it
+      does with Google data.
     </p>
 
     <h2>What it accesses</h2>
     <p>
       Only files it creates in Google Drive (scope <code>drive.file</code>, the only one it asks
       for). It creates a "Daybreak" folder holding one file of news per day, and small files
-      recording when it last ran and how many AI tokens it used. A "Daybreak (probe)" folder is used
-      to test the connection. It cannot see any other file in Drive, and does not ask for a profile
-      or email address.
+      recording when it last ran, how many AI tokens it used, which stories were read or put aside,
+      and the reader's news sources and interests. A "Daybreak (probe)" folder is used to test the
+      connection. It cannot see any other file in Drive, and does not ask for a profile or email
+      address.
     </p>
 
     <h2>How the data is handled</h2>
@@ -41,6 +43,15 @@
       <li>
         To pick and sum up stories, public news and the interests the reader saves in the "Daybreak"
         folder are sent to Claude, an AI service by Anthropic. Nothing else from Drive is.
+      </li>
+      <li>
+        The web app runs entirely in the browser and talks to Google Drive directly. Its Google
+        token lasts about an hour, stays in memory, and is gone when the page closes. The page
+        stores nothing in the browser.
+      </li>
+      <li>
+        Pictures load straight from the newspapers' own sites, without telling them which page
+        asked.
       </li>
       <li>Editions older than seven days are permanently deleted from Drive.</li>
       <li>

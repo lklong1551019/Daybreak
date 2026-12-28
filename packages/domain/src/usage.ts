@@ -49,3 +49,29 @@ export function addUsage(
 
 /** On the high side: Vietnamese takes about one token for two characters. */
 export const estimateTokens = (text: string): number => Math.ceil(text.length / 2)
+
+export interface DayUsage extends TokenUsage {
+  readonly day: Day
+}
+
+/** One total per day for the last `count` days, oldest first. A quiet day is zero, not missing. */
+export function dailyUsage(
+  records: readonly UsageRecord[],
+  lastDay: Day,
+  count: number,
+): DayUsage[] {
+  return Array.from({ length: count }, (_, index) => {
+    const day = addDays(lastDay, index + 1 - count)
+    return { day, ...totalUsage(records.filter((record) => record.day === day)) }
+  })
+}
+
+export const totalUsage = (usages: readonly TokenUsage[]): TokenUsage =>
+  usages.reduce<TokenUsage>(
+    (total, usage) => ({
+      inputTokens: total.inputTokens + usage.inputTokens,
+      outputTokens: total.outputTokens + usage.outputTokens,
+      estimatedCostUsd: total.estimatedCostUsd + usage.estimatedCostUsd,
+    }),
+    { inputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 },
+  )

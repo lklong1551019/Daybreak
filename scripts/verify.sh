@@ -20,6 +20,7 @@ step typecheck npm run -s typecheck
 step lint npm run -s lint
 step format npm run -s format:check
 step test npm run -s test:coverage
+step web-e2e npm run -s web:e2e
 step cve npm audit --audit-level=high
 step readmes scripts/check-readmes.sh
 if command -v xcodebuild >/dev/null; then

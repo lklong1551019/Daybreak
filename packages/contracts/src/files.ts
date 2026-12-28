@@ -1,6 +1,8 @@
 import {
   type Edition,
   isDay,
+  type ReadingMark,
+  type RunReport,
   type Settings,
   type Source,
   type Taste,
@@ -83,7 +85,22 @@ const usageFile = z.object({
   ),
 })
 
-const jobStateFile = z.object({ version, digestDay: z.exactOptional(day) })
+const jobStateFile = z.object({
+  version,
+  digestDay: z.exactOptional(day),
+  report: z.exactOptional(
+    z.object({
+      startedAt: instant,
+      finishedAt: instant,
+      sources: z.array(z.object({ id: z.string(), articles: count, complete: z.boolean() })),
+    }),
+  ),
+})
+
+const readingFile = z.object({
+  version,
+  marks: z.array(z.object({ day, id: z.string(), read: z.boolean(), later: z.boolean() })),
+})
 
 /** The file exists but is not what this build expects. Names the field, never its value. */
 export class UnreadableFileError extends Error {
@@ -115,6 +132,7 @@ const readSources = decoder('sources', sourcesFile)
 const readTaste = decoder('taste', tasteFile)
 const readJobState = decoder('job-state', jobStateFile)
 const readUsage = decoder('usage', usageFile)
+const readReading = decoder('reading', readingFile)
 
 export function decodeEdition(text: string): Edition {
   const { version: _, ...edition } = readEdition(text)
@@ -131,11 +149,20 @@ export function decodeTaste(text: string): Taste {
 }
 export const encodeTaste = (taste: Taste): string => encode(taste)
 
-export function decodeJobState(text: string): { digestDay?: string } {
+/** The same shape as `JobState` in the application layer, which this package cannot see. */
+interface JobStateFile {
+  readonly digestDay?: string
+  readonly report?: RunReport
+}
+
+export function decodeJobState(text: string): JobStateFile {
   const { version: _, ...state } = readJobState(text)
   return state
 }
-export const encodeJobState = (state: { readonly digestDay?: string }): string => encode(state)
+export const encodeJobState = (state: JobStateFile): string => encode(state)
 
 export const decodeUsage = (text: string): readonly UsageRecord[] => readUsage(text).records
 export const encodeUsage = (records: readonly UsageRecord[]): string => encode({ records })
+
+export const decodeReading = (text: string): readonly ReadingMark[] => readReading(text).marks
+export const encodeReading = (marks: readonly ReadingMark[]): string => encode({ marks })

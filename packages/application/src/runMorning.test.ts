@@ -1,4 +1,4 @@
-import { type Article, type Day } from '@daybreak/domain'
+import { addFeed, type Article, type Day, defaultSettings } from '@daybreak/domain'
 import { describe, expect, test } from 'vitest'
 import { NoNewsError, runMorning } from './runMorning.ts'
 import {
@@ -55,7 +55,7 @@ describe('runMorning', () => {
     expect(ports.messenger.sent).toHaveLength(1)
     expect(ports.messenger.sent[0]).toContain('https://vnexpress.net/1.html')
     expect(ports.messenger.sent[0]).toContain('https://paper.example.dev')
-    expect(ports.state.current).toEqual({ digestDay: today })
+    expect(ports.state.current.digestDay).toBe(today)
   })
 
   test('leaves out news from other days and repeats across sections', async () => {
@@ -95,6 +95,26 @@ describe('runMorning', () => {
     expect(ports.messenger.sent).toHaveLength(1)
   })
 
+  test('reports how each source did', async () => {
+    const ports = morning({ problems: ['VnExpress / Thời sự: HTTP 503'] })
+    await runMorning(ports)
+    const { report } = ports.state.current
+    expect(report).toMatchObject({ startedAt: sixAm, finishedAt: sixAm })
+    expect(report?.sources).toContainEqual({ id: 'vnexpress', articles: 2, complete: false })
+  })
+
+  test('the public log never names a source the reader added', async () => {
+    const sources = addFeed([], 'https://private.example.com/rss', 'tech')
+    const problems = ['private.example.com / all: HTTP 503']
+    const ports = {
+      ...morning({ articles: [article(1, { sourceId: sources[0]!.id })], problems }),
+      settings: fixedSettings({ ...defaultSettings, sources }),
+    }
+    await runMorning(ports)
+    expect(ports.log.lines.join()).toContain('a source the reader added has problems')
+    expect(ports.log.lines.join()).not.toContain('private')
+  })
+
   test('with no news it fails and marks nothing, so 7 am tries again', async () => {
     const ports = morning({ articles: [] })
     await expect(runMorning(ports)).rejects.toThrow(NoNewsError)
@@ -120,6 +140,6 @@ describe('runMorning', () => {
     }
     await expect(runMorning(ports)).rejects.toThrow('offline')
     expect(ports.editions.saved.has(today)).toBe(true)
-    expect(ports.state.current).toEqual({})
+    expect(ports.state.current.digestDay).toBeUndefined()
   })
 })

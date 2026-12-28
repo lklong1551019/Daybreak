@@ -4,11 +4,13 @@ import { describe, expect, test } from 'vitest'
 import {
   decodeEdition,
   decodeJobState,
+  decodeReading,
   decodeSources,
   decodeTaste,
   decodeUsage,
   encodeEdition,
   encodeJobState,
+  encodeReading,
   encodeSources,
   encodeTaste,
   encodeUsage,
@@ -41,12 +43,23 @@ test('settings and job state survive a round trip', () => {
     digestDay: '2026-12-28',
   })
   expect(decodeJobState(encodeJobState({}))).toEqual({})
+  const report = {
+    startedAt: new Date(0),
+    finishedAt: new Date(1),
+    sources: [{ id: 'vnexpress', articles: 40, complete: true }],
+  }
+  expect(decodeJobState(encodeJobState({ report }))).toEqual({ report })
 })
 
 test('usage survives a round trip', () => {
   const usage = { inputTokens: 9, outputTokens: 1, estimatedCostUsd: 0.01 }
   const records = [{ day: '2026-12-28', step: 'rank', requests: 1, ...usage }]
   expect(decodeUsage(encodeUsage(records))).toEqual(records)
+})
+
+test('reading marks survive a round trip', () => {
+  const marks = [{ day: '2026-12-28', id: 'https://example.com/a', read: true, later: false }]
+  expect(decodeReading(encodeReading(marks))).toEqual(marks)
 })
 
 test('an error names the field but never quotes the value', () => {

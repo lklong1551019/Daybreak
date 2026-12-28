@@ -1,8 +1,7 @@
-import { encodeSources } from '@daybreak/contracts'
 import { addDays, defaultSettings, type Edition } from '@daybreak/domain'
 import { describe, expect, test } from 'vitest'
 import { DriveClient, DriveError } from './driveClient.ts'
-import { DriveEditions, DriveJobState, DriveSettings, DriveUsage } from './driveStores.ts'
+import { DriveEditions, driveSettings, jobFiles, readerFiles } from './driveStores.ts'
 import { GoogleAuth } from './googleAuth.ts'
 import { FakeDrive } from './testing/fakeDrive.ts'
 
@@ -64,24 +63,44 @@ describe('DriveEditions', () => {
   })
 })
 
+test('loads every edition, newest first, and names the ones it cannot read', async () => {
+  const drive = new FakeDrive()
+  const editions = new DriveEditions(client(drive))
+  for (const day of ['2026-12-26', '2026-12-27', '2026-12-28']) await editions.save(edition(day))
+  drive.files.get('file-2')!.content = '{"version":2}'
+  expect(await editions.loadAll()).toEqual({
+    editions: [edition('2026-12-28'), edition('2026-12-27')],
+    unreadable: ['2026-12-26'],
+  })
+})
+
+test('two devices change one file in turn without losing a change', async () => {
+  const drive = new FakeDrive()
+  const [web, mac] = [readerFiles(client(drive)), readerFiles(client(drive))]
+  const mark = (id: string) => ({ day: '2026-12-28', id, read: true, later: false })
+  await web.reading.update((marks) => [...marks, mark('a')])
+  expect(await mac.reading.update((marks) => [...marks, mark('b')])).toHaveLength(2)
+  expect(await web.reading.load()).toEqual([mark('a'), mark('b')])
+})
+
 test('settings are the defaults until an app writes a file', async () => {
   const drive = new FakeDrive()
-  const settings = new DriveSettings(client(drive))
+  const settings = driveSettings(client(drive))
   expect(await settings.load()).toEqual(defaultSettings)
   const sources = defaultSettings.sources.slice(0, 1)
-  await client(drive).write('sources.json', { role: 'sources' }, encodeSources(sources))
+  await readerFiles(client(drive)).sources.save(sources)
   expect(await settings.load()).toEqual({ sources, taste: defaultSettings.taste })
 })
 
 test('job state round trips', async () => {
-  const state = new DriveJobState(client(new FakeDrive()))
+  const state = jobFiles(client(new FakeDrive())).state
   expect(await state.load()).toEqual({})
   await state.save({ digestDay: '2026-12-28' })
   expect(await state.load()).toEqual({ digestDay: '2026-12-28' })
 })
 
 test('usage starts empty and round trips', async () => {
-  const usage = new DriveUsage(client(new FakeDrive()))
+  const usage = jobFiles(client(new FakeDrive())).usage
   expect(await usage.load()).toEqual([])
   const tokens = { inputTokens: 9, outputTokens: 1, estimatedCostUsd: 0.01 }
   await usage.save([{ day: '2026-12-28', step: 'rank', requests: 1, ...tokens }])

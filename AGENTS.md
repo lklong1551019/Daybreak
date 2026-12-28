@@ -13,7 +13,7 @@ state from a previous session and is not tracked in git.
 
 A personal newspaper for one reader. A TypeScript job on GitHub Actions gathers yesterday's news
 at 6 am (fallback 7 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
-Zalo. A web app and a macOS app come later and read the same files. Plan and decisions:
+Zalo. A web app reads the same files, and a macOS app will. Plan and decisions:
 [docs/PLAN.md](docs/PLAN.md).
 
 ## Invariants
@@ -37,11 +37,14 @@ loses one. The 7 am run only cleans up when 6 am succeeded.
 it would bill an API account. Every request goes through `MeteredModel`, which holds the daily limit.
 The digest must work without Claude.
 
+**Apps change files, never replace them.** Web and Mac can edit the same file: read it, apply one
+change, write it back. A change runs more than once, so it must give the same result each time.
+
 **News is untrusted text.** Only http and https links are kept, tags are stripped, and Claude gets
 no tools.
 
-**The repository and its Actions logs are public.** Never commit or log news, taste, personal details,
-or company names. Personal data lives in Drive, tokens in Actions secrets.
+**The repository and its Actions logs are public.** Never commit or log news, taste, a source
+the reader added, personal details, or company names. Personal data lives in Drive, tokens in Actions secrets.
 
 **The Drive files are a contract.** `packages/contracts` defines them for every app. A change an
 older build would misread needs a new `version`.
@@ -55,6 +58,7 @@ older build would misread needs a new `version`.
 | `packages/contracts`   | Drive file formats, with fixtures shared by every app    |
 | `packages/adapters/*`  | One module per outside service                           |
 | `apps/job`             | Morning job, probes, sign-in helpers                     |
+| `apps/web`             | The paper in the browser, on GitHub Pages under `/app/`  |
 | `apps/mac`             | macOS app: icon, update window; reading comes later      |
 | `.github/workflows`    | CI, morning schedule, probes, Pages                      |
 | `site/`                | Home page and privacy policy, on GitHub Pages            |
@@ -69,6 +73,7 @@ Every module has a `README.md` (Owns, Must not, Tests). The pre-commit hook reje
 npm ci
 scripts/git-hooks/install.sh   # once per clone
 scripts/verify.sh              # typecheck, lint, format, tests, CVEs, secrets; before every commit
+npm run web                    # the web app; add ?demo to the address for an invented paper
 npm run morning:dry-run        # real feeds, prints the digest, saves and sends nothing
 npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 tokens of this Mac's account
 ```

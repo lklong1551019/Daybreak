@@ -1,28 +1,20 @@
-import type {
-  EditionStore,
-  JobState,
-  JobStateStore,
-  SettingsStore,
-  UsageLog,
-} from '@daybreak/application'
+import type { EditionStore, SettingsStore } from '@daybreak/application'
 import {
   decodeEdition,
   decodeJobState,
+  decodeReading,
   decodeSources,
   decodeTaste,
   decodeUsage,
   encodeEdition,
   encodeJobState,
+  encodeReading,
+  encodeSources,
+  encodeTaste,
   encodeUsage,
+  UnreadableFileError,
 } from '@daybreak/contracts'
-import {
-  type Day,
-  defaultSettings,
-  type Edition,
-  isDay,
-  type Settings,
-  type UsageRecord,
-} from '@daybreak/domain'
+import { type Day, defaultSettings, type Edition, isDay } from '@daybreak/domain'
 import type { DriveClient, FileTags } from './driveClient.ts'
 
 export class DriveEditions implements EditionStore {
@@ -33,6 +25,27 @@ export class DriveEditions implements EditionStore {
 
   load(day: Day): Promise<Edition | undefined> {
     return readFile(this.drive, { role: 'edition', day }, decodeEdition)
+  }
+
+  /** Every edition kept, newest first. One this build cannot read is only named. */
+  async loadAll(): Promise<{ editions: Edition[]; unreadable: Day[] }> {
+    const editions = new Map<Day, Edition>()
+    const unreadable = new Set<Day>()
+    await Promise.all(
+      (await this.drive.find({ role: 'edition' })).map(async ({ id, day = '' }) => {
+        try {
+          const edition = decodeEdition(await this.drive.read(id))
+          editions.set(edition.day, edition)
+        } catch (error) {
+          if (!(error instanceof UnreadableFileError)) throw error
+          unreadable.add(day)
+        }
+      }),
+    )
+    return {
+      editions: [...editions.values()].sort((a, b) => b.day.localeCompare(a.day)),
+      unreadable: [...unreadable].sort(),
+    }
   }
 
   save(edition: Edition): Promise<void> {
@@ -52,49 +65,86 @@ export class DriveEditions implements EditionStore {
   }
 }
 
-/** Written by the apps; the job only reads it. */
-export class DriveSettings implements SettingsStore {
+interface Format<Value> {
+  readonly role: string
+  readonly decode: (text: string) => Value
+  readonly encode: (value: Value) => string
+  /** What the file stands for until somebody writes it. */
+  readonly initial: Value
+}
+
+/** One value in one file, named after its role. */
+export class DriveFileStore<Value> {
   private readonly drive: DriveClient
-  constructor(drive: DriveClient) {
+  private readonly format: Format<Value>
+  constructor(drive: DriveClient, format: Format<Value>) {
     this.drive = drive
+    this.format = format
   }
 
-  async load(): Promise<Settings> {
-    const [sources, taste] = await Promise.all([
-      readFile(this.drive, { role: 'sources' }, decodeSources),
-      readFile(this.drive, { role: 'taste' }, decodeTaste),
-    ])
-    return { sources: sources ?? defaultSettings.sources, taste: taste ?? defaultSettings.taste }
+  async load(): Promise<Value> {
+    const { role, decode, initial } = this.format
+    return (await readFile(this.drive, { role }, decode)) ?? initial
+  }
+
+  save(value: Value): Promise<void> {
+    const { role, encode } = this.format
+    return this.drive.write(`${role}.json`, { role }, encode(value))
+  }
+
+  /** Changes what is in Drive now, not what this device last saw, so two devices can take turns. */
+  async update(change: (current: Value) => Value): Promise<Value> {
+    const next = change(await this.load())
+    await this.save(next)
+    return next
   }
 }
 
-export class DriveJobState implements JobStateStore {
-  private readonly drive: DriveClient
-  constructor(drive: DriveClient) {
-    this.drive = drive
-  }
+/** Written by the job, shown by the apps. */
+export const jobFiles = (drive: DriveClient) => ({
+  state: new DriveFileStore(drive, {
+    role: 'job-state',
+    decode: decodeJobState,
+    encode: encodeJobState,
+    initial: {},
+  }),
+  usage: new DriveFileStore(drive, {
+    role: 'usage',
+    decode: decodeUsage,
+    encode: encodeUsage,
+    initial: [],
+  }),
+})
 
-  async load(): Promise<JobState> {
-    return (await readFile(this.drive, { role: 'job-state' }, decodeJobState)) ?? {}
-  }
+/** Written by the apps, read by the job. */
+export const readerFiles = (drive: DriveClient) => ({
+  sources: new DriveFileStore(drive, {
+    role: 'sources',
+    decode: decodeSources,
+    encode: encodeSources,
+    initial: defaultSettings.sources,
+  }),
+  taste: new DriveFileStore(drive, {
+    role: 'taste',
+    decode: decodeTaste,
+    encode: encodeTaste,
+    initial: defaultSettings.taste,
+  }),
+  reading: new DriveFileStore(drive, {
+    role: 'reading',
+    decode: decodeReading,
+    encode: encodeReading,
+    initial: [],
+  }),
+})
 
-  save(state: JobState): Promise<void> {
-    return this.drive.write('job-state.json', { role: 'job-state' }, encodeJobState(state))
-  }
-}
-
-export class DriveUsage implements UsageLog {
-  private readonly drive: DriveClient
-  constructor(drive: DriveClient) {
-    this.drive = drive
-  }
-
-  async load(): Promise<readonly UsageRecord[]> {
-    return (await readFile(this.drive, { role: 'usage' }, decodeUsage)) ?? []
-  }
-
-  save(records: readonly UsageRecord[]): Promise<void> {
-    return this.drive.write('usage.json', { role: 'usage' }, encodeUsage(records))
+export function driveSettings(drive: DriveClient): SettingsStore {
+  const { sources, taste } = readerFiles(drive)
+  return {
+    load: async () => {
+      const [loadedSources, loadedTaste] = await Promise.all([sources.load(), taste.load()])
+      return { sources: loadedSources, taste: loadedTaste }
+    },
   }
 }
 

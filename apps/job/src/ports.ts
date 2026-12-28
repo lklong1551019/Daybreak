@@ -7,10 +7,9 @@ import { ZaloMessenger } from '@daybreak/notify-zalo'
 import {
   DriveClient,
   DriveEditions,
-  DriveJobState,
-  DriveSettings,
-  DriveUsage,
+  driveSettings,
   GoogleAuth,
+  jobFiles,
 } from '@daybreak/store-drive'
 import { defaultSettings, type UsageRecord } from '@daybreak/domain'
 import { googleCredentials, hasClaude, zaloConfig } from './config.ts'
@@ -27,11 +26,10 @@ export function livePorts(env: NodeJS.ProcessEnv): MorningPorts {
   const drive = new DriveClient(new GoogleAuth(googleCredentials(env)), 'main')
   return {
     ...shared,
+    ...jobFiles(drive),
     model: hasClaude(env) ? new ClaudeCode(env) : undefined,
-    usage: new DriveUsage(drive),
-    settings: new DriveSettings(drive),
+    settings: driveSettings(drive),
     editions: new DriveEditions(drive),
-    state: new DriveJobState(drive),
     messenger: new ZaloMessenger(zaloConfig(env)),
   }
 }

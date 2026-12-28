@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -11,10 +12,11 @@ const adapters = [
   '@daybreak/store-*',
   '@daybreak/notify-*',
   '@daybreak/job',
+  '@daybreak/web',
 ]
 const layer = (files, group, message) => ({
   files,
-  ignores: ['**/*.test.ts'],
+  ignores: ['**/*.test.{ts,tsx}'],
   rules: { 'no-restricted-imports': ['error', { patterns: [{ group, message }] }] },
 })
 
@@ -23,7 +25,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -69,5 +71,12 @@ export default tseslint.config(
     ['packages/adapters/**/*.ts'],
     adapters,
     'an adapter never imports another adapter or an app.',
+  ),
+  { ...reactHooks.configs.flat.recommended, files: ['apps/web/**/*.{ts,tsx}'] },
+  // Screens show the model; only data/ and main.tsx know that the paper is in Drive.
+  layer(
+    ['apps/web/src/{model,components,screens}/**/*.{ts,tsx}', 'apps/web/src/App.tsx'],
+    [...adapters, '@daybreak/contracts', '**/data/*'],
+    'reach the paper through the Library interface.',
   ),
 )

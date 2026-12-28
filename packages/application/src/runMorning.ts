@@ -57,14 +57,15 @@ async function publish(ports: MorningPorts, today: Day, webUrl?: string): Promis
 
   // Saved after sending: a crash in between repeats a digest rather than losing it.
   const style = await sendDigest(messenger, edition, webUrl)
-  await state.save({ digestDay: today })
+  await state.save({ ...(await state.load()), digestDay: today })
   log.info(`digest sent (${style})`)
 }
 
 async function printEdition(ports: MorningPorts, today: Day): Promise<Edition> {
-  const { clock, readers, articles, usage, editions, log } = ports
+  const { clock, readers, articles, usage, editions, state, log } = ports
   const settings = await ports.settings.load()
   const newsDay = addDays(today, -1)
+  const startedAt = clock.now()
 
   const news = await collectNews(readers, settings, newsDay)
   for (const problem of news.problems) log.warn(problem)
@@ -80,6 +81,8 @@ async function printEdition(ports: MorningPorts, today: Day): Promise<Edition> {
     model,
   })
   await editions.save(edition)
+  const report = { startedAt, finishedAt: clock.now(), sources: news.sources }
+  await state.save({ ...(await state.load()), report })
   log.info(`saved edition ${today} with ${edition.items.length} items`)
   return edition
 }

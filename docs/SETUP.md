@@ -59,7 +59,19 @@ npm run probe -- zalo            # sends one real message
 Then run the **Probe** workflow in GitHub Actions for each service. What works on this Mac may not
 work from GitHub: a paper can block foreign addresses.
 
-## 5. Go
+## 5. Web app
+
+1. In the same Google Cloud project, create an OAuth client of type **Web application**. It has to be the
+   same project: Drive shows an app only the files its own project made.
+2. Authorized JavaScript origins: `https://lklong1551019.github.io` and `http://localhost:5173`. No
+   redirect address.
+3. Copy the client id (not the secret; the page never needs it) into the repository's Settings > Secrets
+   and variables > Actions > **Variables**, as `GOOGLE_WEB_CLIENT_ID`. A client id is public.
+4. Run the **Pages** workflow, then open `https://lklong1551019.github.io/Daybreak/app/` and sign in with
+   the Google account that holds the "Daybreak" folder.
+5. Add the variable `WEB_URL` with that address, so the digest ends with a link to the whole edition.
+
+## 6. Go
 
 Run the **Morning** workflow once by hand. After that it runs by itself at 6:03 and 7:03.
 

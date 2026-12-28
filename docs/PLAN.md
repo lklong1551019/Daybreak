@@ -3,7 +3,7 @@
 Báo cá nhân cho macOS và web: mỗi sáng 6 giờ gom tin hôm qua, lọc theo gu, lưu vào Google Drive và gửi
 tóm tắt qua Zalo bot. App và repo tên Daybreak; "Bản Tin Sáng" là tên tờ báo hiện trên trang.
 
-Cập nhật: 28/12/2026. Trạng thái: phase 1 chạy thật, phase 2 đã viết xong và có test.
+Cập nhật: 28/12/2026. Trạng thái: phase 1 chạy thật, phase 2 và 3 đã viết xong và có test.
 Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 
 ## 1. Đã chốt
@@ -27,6 +27,8 @@ Bổ sung sau khi duyệt (28/12/2026):
 - App và web hiện ảnh của từng tin, tải thẳng từ báo khi xem, không lưu vào Drive. Android Developers Blog
   và Hacker News không có ảnh nên hiện dạng chữ.
 - App macOS có icon riêng và cửa sổ kiểm tra bản mới, cách cài như Tenure: `git pull && scripts/install-app.sh`.
+- Web: màu và chữ gom trong `apps/web/src/theme.css`; icon và theme mới đang được chọn riêng.
+- Google chỉ cho trình duyệt giữ đăng nhập một giờ, sau đó bấm một lần để tiếp tục.
 - Sau mỗi tính năng: dọn code, refactor, kiểm tra CVE và hiệu năng, cập nhật docs, rồi commit và push.
 
 ## 2. Cách hoạt động

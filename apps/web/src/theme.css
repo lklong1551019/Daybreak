@@ -1,0 +1,24 @@
+/* Every color and font of the web app. Nothing else in the app names one. */
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #14181c;
+  --ink-soft: #4a535c;
+  --line: #dde2e6;
+  --control-line: #7b858e;
+  --accent: #0f6a62;
+  --accent-soft: #e4edeb;
+  --notice: #fdf3e7;
+  /* Chart colors, checked together for color blindness. */
+  --input: #00897b;
+  --output: #b45309;
+
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --radius: 4px;
+}
