@@ -22,7 +22,8 @@ With `drive.file`, Daybreak sees only the files it made.
 ## 3. Claude
 
 1. In Claude, Settings > Usage: turn off usage credits, so nothing is ever billed.
-2. Run `claude setup-token` and put the result in `CLAUDE_CODE_OAUTH_TOKEN`. It lasts a year.
+2. Sign in with the personal Pro account, not a work one (`claude auth status` shows the plan).
+3. Run `claude setup-token` and put the result in `CLAUDE_CODE_OAUTH_TOKEN`. It lasts a year.
 
 Only the probe uses it so far.
 
