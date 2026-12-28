@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { composeDigest, type DigestOptions } from './digest.ts'
-import { makeEdition } from './edition.ts'
+import { makeEdition, tidySummary } from './edition.ts'
 import { anArticle, aStory } from './testing/builders.ts'
 
 const options: DigestOptions = {
@@ -33,6 +33,18 @@ describe('composeDigest', () => {
         'Đọc đủ số báo:\nhttps://paper.example.dev',
       ].join('\n\n'),
     )
+  })
+
+  test('at most two items from one paper while others have something', () => {
+    const papers = ['A', 'A', 'A', 'A', 'B', 'B', 'C']
+    const stories = papers.map((sourceName, i) =>
+      aStory({
+        article: anArticle({ sourceName, title: `${sourceName}${i}`, url: `https://e.com/${i}` }),
+      }),
+    )
+    const many = makeEdition('2026-12-28', '2026-12-27', new Date(0), stories)
+    const titles = composeDigest(many, options)[0]!.match(/(?<=^\d\. ).+$/gm)
+    expect(titles).toEqual(['A0', 'A1', 'B4', 'B5', 'C6'])
   })
 
   test('a long digest splits between items: every link stays whole', () => {
@@ -83,4 +95,22 @@ test('makeEdition carries the other papers and the picture', () => {
     imageUrl: 'https://example.com/i.jpg',
     alsoIn: [{ sourceName: 'Thanh Niên', url: 'https://thanhnien.vn/x' }],
   })
+})
+
+test('a summary replaces the description, and its brief goes in the digest', () => {
+  const story = aStory()
+  const summaries = new Map([
+    [story.article.id, { summary: 'Hai câu. Đầy đủ.', brief: 'Một câu.' }],
+  ])
+  const paper = makeEdition('2026-12-28', '2026-12-27', new Date(0), [story], summaries)
+  expect(paper.items[0]!.summary).toBe('Hai câu. Đầy đủ.')
+  expect(composeDigest(paper, options)[0]).toContain('1. Một tiêu đề\nMột câu.\nhttps://')
+})
+
+test('tidySummary cuts to size, and refuses links and empty text', () => {
+  const tidy = tidySummary({ summary: 'dài '.repeat(200), brief: 'ngắn '.repeat(50) })!
+  expect(tidy.summary.length).toBeLessThanOrEqual(400)
+  expect(tidy.brief.length).toBeLessThanOrEqual(140)
+  expect(tidySummary({ summary: 'Xem https://bad.example', brief: 'Một câu.' })).toBeUndefined()
+  expect(tidySummary({ summary: 'Hai câu.', brief: ' ' })).toBeUndefined()
 })

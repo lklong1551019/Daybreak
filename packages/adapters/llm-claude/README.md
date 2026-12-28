@@ -6,4 +6,4 @@ Asks Claude through the Claude Code CLI, signed in with a Pro plan.
 
 **Must not**: pass on an API key, which would bill, or allow any tool.
 
-**Tests**: with a fake process and a recorded reply. Nothing calls it yet except the probe.
+**Tests**: with a fake process and a recorded reply.

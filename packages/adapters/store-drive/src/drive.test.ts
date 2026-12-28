@@ -2,7 +2,7 @@ import { encodeSources } from '@daybreak/contracts'
 import { addDays, defaultSettings, type Edition } from '@daybreak/domain'
 import { describe, expect, test } from 'vitest'
 import { DriveClient, DriveError } from './driveClient.ts'
-import { DriveEditions, DriveJobState, DriveSettings } from './driveStores.ts'
+import { DriveEditions, DriveJobState, DriveSettings, DriveUsage } from './driveStores.ts'
 import { GoogleAuth } from './googleAuth.ts'
 import { FakeDrive } from './testing/fakeDrive.ts'
 
@@ -31,6 +31,8 @@ describe('DriveEditions', () => {
     ])
     expect(drive.files.get('file-2')!.parents).toEqual(['file-1'])
     expect(await editions.days()).toEqual(['2026-12-27', '2026-12-28'])
+    expect(await editions.load('2026-12-27')).toEqual(edition('2026-12-27'))
+    expect(await editions.load('2026-12-29')).toBeUndefined()
   })
 
   test('deletes for good, including a duplicate of the day', async () => {
@@ -76,6 +78,14 @@ test('job state round trips', async () => {
   expect(await state.load()).toEqual({})
   await state.save({ digestDay: '2026-12-28' })
   expect(await state.load()).toEqual({ digestDay: '2026-12-28' })
+})
+
+test('usage starts empty and round trips', async () => {
+  const usage = new DriveUsage(client(new FakeDrive()))
+  expect(await usage.load()).toEqual([])
+  const tokens = { inputTokens: 9, outputTokens: 1, estimatedCostUsd: 0.01 }
+  await usage.save([{ day: '2026-12-28', step: 'rank', requests: 1, ...tokens }])
+  expect(await usage.load()).toHaveLength(1)
 })
 
 describe('failures', () => {

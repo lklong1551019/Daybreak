@@ -22,7 +22,7 @@ Zalo. A web app and a macOS app come later and read the same files. Plan and dec
 reaches the world through `ports.ts`. An adapter never imports another adapter. Only `apps/*`
 sees everything. `eslint.config.js` enforces this.
 
-**Nothing older than seven days stays in Drive.** Deletion is permanent, so `expiredDays` refuses
+**No news older than seven days stays in Drive.** Deletion is permanent, so `expiredDays` refuses
 an abnormal number of days and a file with an unreadable day is left alone. Never loosen either.
 
 **Test data never meets real data.** Every Drive query names its `space`. Probes use `probe`, the
@@ -34,7 +34,8 @@ loses one. The 7 am run only cleans up when 6 am succeeded.
 **Every item links to its original source.** A link is never cut; an item is never split.
 
 **Claude runs on the reader's Pro plan.** `ANTHROPIC_API_KEY` is removed from its environment, since
-it would bill an API account. The digest must work without Claude.
+it would bill an API account. Every request goes through `MeteredModel`, which holds the daily limit.
+The digest must work without Claude.
 
 **News is untrusted text.** Only http and https links are kept, tags are stripped, and Claude gets
 no tools.
@@ -69,6 +70,7 @@ npm ci
 scripts/git-hooks/install.sh   # once per clone
 scripts/verify.sh              # typecheck, lint, format, tests, CVEs, secrets; before every commit
 npm run morning:dry-run        # real feeds, prints the digest, saves and sends nothing
+npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 tokens of this Mac's account
 ```
 
 ## After each feature
@@ -119,4 +121,6 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
 4. **CI does not build the Mac app.** `scripts/verify.sh` builds it here.
 5. **GitHub stops the schedule after 60 days without activity** on a public repository. Turn it back
    on under Actions > Morning.
-6. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.
+6. **Claude Code is pinned in two workflows,** `morning.yml` and `probe.yml`: change both. Its `--bare`
+   mode ignores the Pro token, and it refuses a JSON Schema that has `$schema`.
+7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.

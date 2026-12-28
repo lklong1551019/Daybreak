@@ -2,9 +2,11 @@
 
 What the paper does each morning, and the ports it needs for that.
 
-**Owns**: `runMorning` and its steps (`collectNews`, `buildEdition`, `sendDigest`, `purgeOldData`),
-and every port in `ports.ts`.
+**Owns**: `runMorning` and its steps (`collectNews`, `buildEdition`, `sendDigest`, `purgeOldData`), the
+instructions to the model (`rankNews`, `summarizeNews`), the daily token limit (`meteredModel`), and
+every port in `ports.ts`.
 
-**Must not**: know about Drive, Zalo, Claude, or RSS. Imports `domain` only.
+**Must not**: know about Drive, Zalo, Claude, or RSS. Imports `domain`, and `zod` to check
+the model's answers.
 
 **Tests**: whole mornings against the in-memory ports in `testing/fakes.ts`.

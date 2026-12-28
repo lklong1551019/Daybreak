@@ -14,18 +14,31 @@ export interface DigestOptions {
 }
 
 export const digestItemCount = 5
+const itemsPerSource = 2
 const titleLimit = 150
 const summaryLimit = 140
 
 /** The digest as plain-text messages. An item is never split, so no link is ever cut. */
 export function composeDigest(edition: Edition, options: DigestOptions): string[] {
-  const top = edition.items.slice(0, digestItemCount)
+  const top = leadItems(edition.items)
   const blocks = [heading(edition, options.style)]
   if (options.style !== 'link') {
     top.forEach((item, index) => blocks.push(itemBlock(item, index + 1, options)))
   }
   if (options.webUrl !== undefined) blocks.push(`Đọc đủ số báo:\n${options.webUrl}`)
   return pack(blocks, options.messageLimit)
+}
+
+/** The best items, but no more than two from one paper while others have something. */
+function leadItems(items: readonly EditionItem[]): EditionItem[] {
+  const taken = new Map<string, number>()
+  const varied = items.filter(({ sourceName }) => {
+    const count = (taken.get(sourceName) ?? 0) + 1
+    taken.set(sourceName, count)
+    return count <= itemsPerSource
+  })
+  const rest = items.filter((item) => !varied.includes(item))
+  return [...varied, ...rest].slice(0, digestItemCount)
 }
 
 function heading(edition: Edition, style: DigestStyle): string {
@@ -35,7 +48,8 @@ function heading(edition: Edition, style: DigestStyle): string {
 
 function itemBlock(item: EditionItem, position: number, options: DigestOptions): string {
   const title = `${position}. ${shorten(item.title, titleLimit)}`
-  const summary = options.style === 'full' ? shorten(item.summary, summaryLimit) : ''
+  const summary =
+    options.style === 'full' ? (item.brief ?? shorten(item.summary, summaryLimit)) : ''
   const block = [title, summary, item.url].filter((line) => line !== '').join('\n')
   // Only an absurdly long address gets here. A cut link opens nothing, so leave it out.
   return block.length <= options.messageLimit ? block : title

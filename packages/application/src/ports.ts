@@ -1,4 +1,12 @@
-import type { Article, Day, Edition, Settings, Source } from '@daybreak/domain'
+import type {
+  Article,
+  Day,
+  Edition,
+  Settings,
+  Source,
+  TokenUsage,
+  UsageRecord,
+} from '@daybreak/domain'
 
 // What the use cases need from the outside world. Each adapter implements one of these.
 
@@ -25,7 +33,13 @@ export interface FeedReader {
   read(source: Source, window: TimeWindow): Promise<FeedResult>
 }
 
+/** Reads the text of an article. Empty when the page cannot be read, never an exception. */
+export interface ArticleReader {
+  read(url: string): Promise<string>
+}
+
 export interface EditionStore {
+  load(day: Day): Promise<Edition | undefined>
   /** Replaces the edition of the same day, if there is one. */
   save(edition: Edition): Promise<void>
   days(): Promise<Day[]>
@@ -69,13 +83,6 @@ export interface ModelRequest {
   readonly schema: Readonly<Record<string, unknown>>
 }
 
-export interface TokenUsage {
-  readonly inputTokens: number
-  readonly outputTokens: number
-  /** What the same call would cost through the API; not a bill. */
-  readonly estimatedCostUsd: number
-}
-
 export interface ModelAnswer {
   readonly output: unknown
   readonly usage: TokenUsage
@@ -83,6 +90,11 @@ export interface ModelAnswer {
 
 export interface LanguageModel {
   ask(request: ModelRequest): Promise<ModelAnswer>
+}
+
+export interface UsageLog {
+  load(): Promise<readonly UsageRecord[]>
+  save(records: readonly UsageRecord[]): Promise<void>
 }
 
 export interface Log {

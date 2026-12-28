@@ -4,10 +4,13 @@ import { NoNewsError, runMorning } from './runMorning.ts'
 import {
   FakeFeedReader,
   FakeMessenger,
+  FakeModel,
+  fixedArticles,
   fixedSettings,
   MemoryEditions,
   MemoryLog,
   MemoryState,
+  MemoryUsage,
 } from './testing/fakes.ts'
 
 const today = '2026-12-28'
@@ -33,6 +36,8 @@ function morning(
     readers: [
       new FakeFeedReader('rss', options.articles ?? [article(1), article(2)], options.problems),
     ],
+    articles: fixedArticles(),
+    usage: new MemoryUsage(),
     settings: fixedSettings(),
     editions: new MemoryEditions(options.days),
     state: new MemoryState(options.digestDay === undefined ? {} : { digestDay: options.digestDay }),
@@ -95,6 +100,17 @@ describe('runMorning', () => {
     await expect(runMorning(ports)).rejects.toThrow(NoNewsError)
     expect(ports.state.current).toEqual({})
     expect(ports.editions.saved.size).toBe(0)
+  })
+
+  test('7 am sends the edition 6 am saved, without paying for it again', async () => {
+    const offline = { messageLimit: 2000, send: () => Promise.reject(new Error('offline')) }
+    const ports = { ...morning(), model: new FakeModel(() => ({})) }
+    await expect(runMorning({ ...ports, messenger: offline })).rejects.toThrow('offline')
+    const asked = ports.model.requests.length
+    await runMorning(ports)
+    expect(asked).toBeGreaterThan(0)
+    expect(ports.model.requests).toHaveLength(asked)
+    expect(ports.messenger.sent).toHaveLength(1)
   })
 
   test('a failed send keeps the edition and leaves the digest for 7 am', async () => {

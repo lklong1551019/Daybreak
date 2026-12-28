@@ -12,7 +12,7 @@ export type Run = (
   env: NodeJS.ProcessEnv,
 ) => Promise<RunResult>
 
-const timeoutMillis = 5 * 60 * 1000
+const timeoutMillis = 3 * 60 * 1000
 
 export const runClaude: Run = (args, input, env) =>
   new Promise((resolve, reject) => {

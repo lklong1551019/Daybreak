@@ -5,14 +5,19 @@ import {
   type Edition,
   type Settings,
   type Source,
+  type UsageRecord,
 } from '@daybreak/domain'
 import {
+  type ArticleReader,
   type EditionStore,
   type FeedReader,
   type JobState,
+  type LanguageModel,
   type Log,
   MessageRefusedError,
   type Messenger,
+  type ModelRequest,
+  type UsageLog,
 } from '../ports.ts'
 
 // In-memory ports. The tests use them, and so does the job's dry run.
@@ -42,6 +47,9 @@ export class MemoryEditions implements EditionStore {
   readonly saved = new Map<Day, Edition | undefined>()
   constructor(days: readonly Day[] = []) {
     for (const day of days) this.saved.set(day, undefined)
+  }
+  async load(day: Day) {
+    return this.saved.get(day)
   }
   async save(edition: Edition) {
     this.saved.set(edition.day, edition)
@@ -80,6 +88,35 @@ export class FakeMessenger implements Messenger {
     this.sent.push(text)
   }
 }
+
+/** Answers each request with `reply`; every request costs 1000 tokens. */
+export class FakeModel implements LanguageModel {
+  readonly requests: ModelRequest[] = []
+  private readonly reply: (request: ModelRequest) => unknown
+  constructor(reply: (request: ModelRequest) => unknown) {
+    this.reply = reply
+  }
+  async ask(request: ModelRequest) {
+    this.requests.push(request)
+    const usage = { inputTokens: 900, outputTokens: 100, estimatedCostUsd: 0.01 }
+    return { output: this.reply(request), usage }
+  }
+}
+
+export class MemoryUsage implements UsageLog {
+  records: readonly UsageRecord[]
+  constructor(records: readonly UsageRecord[] = []) {
+    this.records = records
+  }
+  async load() {
+    return this.records
+  }
+  async save(records: readonly UsageRecord[]) {
+    this.records = records
+  }
+}
+
+export const fixedArticles = (text = ''): ArticleReader => ({ read: async () => text })
 
 export const fixedSettings = (settings: Settings = defaultSettings) => ({
   load: async () => settings,

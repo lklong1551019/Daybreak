@@ -27,5 +27,8 @@ export const zaloConfig = (env: Env): ZaloConfig => ({
   chatId: required(env, 'ZALO_CHAT_ID'),
 })
 
+/** Without a Claude token the paper is ranked by rules. */
+export const hasClaude = (env: Env): boolean => Boolean(env['CLAUDE_CODE_OAUTH_TOKEN']?.trim())
+
 /** Address of the web app; unset until there is one. */
 export const webUrl = (env: Env): string | undefined => env['WEB_URL']?.trim() || undefined

@@ -1,14 +1,18 @@
-import { addDays, dayOf } from '@daybreak/domain'
+import { addDays, type Day, dayOf, type Edition } from '@daybreak/domain'
 import { buildEdition } from './buildEdition.ts'
 import { collectNews } from './collectNews.ts'
+import { MeteredModel } from './meteredModel.ts'
 import type {
+  ArticleReader,
   Clock,
   EditionStore,
   FeedReader,
   JobStateStore,
+  LanguageModel,
   Log,
   Messenger,
   SettingsStore,
+  UsageLog,
 } from './ports.ts'
 import { purgeOldData } from './purgeOldData.ts'
 import { sendDigest } from './sendDigest.ts'
@@ -16,6 +20,10 @@ import { sendDigest } from './sendDigest.ts'
 export interface MorningPorts {
   readonly clock: Clock
   readonly readers: readonly FeedReader[]
+  readonly articles: ArticleReader
+  /** Optional: the paper comes out without it. */
+  readonly model?: LanguageModel | undefined
+  readonly usage: UsageLog
   readonly settings: SettingsStore
   readonly editions: EditionStore
   readonly state: JobStateStore
@@ -42,8 +50,19 @@ export async function runMorning(ports: MorningPorts, webUrl?: string): Promise<
   ports.log.info(`deleted ${purged.length} old day(s)`)
 }
 
-async function publish(ports: MorningPorts, today: string, webUrl?: string): Promise<void> {
-  const { clock, readers, editions, state, messenger, log } = ports
+async function publish(ports: MorningPorts, today: Day, webUrl?: string): Promise<void> {
+  const { editions, state, messenger, log } = ports
+  // Saved but not sent: an earlier run failed at the last step. Do not pay for the edition twice.
+  const edition = (await editions.load(today)) ?? (await printEdition(ports, today))
+
+  // Saved after sending: a crash in between repeats a digest rather than losing it.
+  const style = await sendDigest(messenger, edition, webUrl)
+  await state.save({ digestDay: today })
+  log.info(`digest sent (${style})`)
+}
+
+async function printEdition(ports: MorningPorts, today: Day): Promise<Edition> {
+  const { clock, readers, articles, usage, editions, log } = ports
   const settings = await ports.settings.load()
   const newsDay = addDays(today, -1)
 
@@ -52,12 +71,15 @@ async function publish(ports: MorningPorts, today: string, webUrl?: string): Pro
   log.info(`${news.articleCount} articles from ${newsDay}, ${news.stories.length} stories kept`)
   if (news.stories.length === 0) throw new NoNewsError()
 
-  const edition = buildEdition(news.stories, settings.taste, { day: today, newsDay }, clock.now())
+  const model = ports.model && new MeteredModel(ports.model, usage, clock)
+  const days = { day: today, newsDay }
+  const edition = await buildEdition(news.stories, settings.taste, days, {
+    clock,
+    articles,
+    log,
+    model,
+  })
   await editions.save(edition)
   log.info(`saved edition ${today} with ${edition.items.length} items`)
-
-  // Saved after sending: a crash in between repeats a digest rather than losing it.
-  const style = await sendDigest(messenger, edition, webUrl)
-  await state.save({ digestDay: today })
-  log.info(`digest sent (${style})`)
+  return edition
 }

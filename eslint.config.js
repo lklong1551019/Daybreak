@@ -5,6 +5,7 @@ import tseslint from 'typescript-eslint'
 // Dependencies point inward: apps -> adapters -> application -> domain. Each block lists what a
 // layer must not import; `npm run lint` fails when one does. See docs/ARCHITECTURE.md.
 const adapters = [
+  '@daybreak/articles-*',
   '@daybreak/feeds-*',
   '@daybreak/llm-*',
   '@daybreak/store-*',

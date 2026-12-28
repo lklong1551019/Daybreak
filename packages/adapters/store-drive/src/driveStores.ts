@@ -1,18 +1,38 @@
-import type { EditionStore, JobState, JobStateStore, SettingsStore } from '@daybreak/application'
+import type {
+  EditionStore,
+  JobState,
+  JobStateStore,
+  SettingsStore,
+  UsageLog,
+} from '@daybreak/application'
 import {
+  decodeEdition,
   decodeJobState,
   decodeSources,
   decodeTaste,
+  decodeUsage,
   encodeEdition,
   encodeJobState,
+  encodeUsage,
 } from '@daybreak/contracts'
-import { type Day, defaultSettings, type Edition, isDay, type Settings } from '@daybreak/domain'
-import type { DriveClient } from './driveClient.ts'
+import {
+  type Day,
+  defaultSettings,
+  type Edition,
+  isDay,
+  type Settings,
+  type UsageRecord,
+} from '@daybreak/domain'
+import type { DriveClient, FileTags } from './driveClient.ts'
 
 export class DriveEditions implements EditionStore {
   private readonly drive: DriveClient
   constructor(drive: DriveClient) {
     this.drive = drive
+  }
+
+  load(day: Day): Promise<Edition | undefined> {
+    return readFile(this.drive, { role: 'edition', day }, decodeEdition)
   }
 
   save(edition: Edition): Promise<void> {
@@ -41,8 +61,8 @@ export class DriveSettings implements SettingsStore {
 
   async load(): Promise<Settings> {
     const [sources, taste] = await Promise.all([
-      readFile(this.drive, 'sources', decodeSources),
-      readFile(this.drive, 'taste', decodeTaste),
+      readFile(this.drive, { role: 'sources' }, decodeSources),
+      readFile(this.drive, { role: 'taste' }, decodeTaste),
     ])
     return { sources: sources ?? defaultSettings.sources, taste: taste ?? defaultSettings.taste }
   }
@@ -55,7 +75,7 @@ export class DriveJobState implements JobStateStore {
   }
 
   async load(): Promise<JobState> {
-    return (await readFile(this.drive, 'job-state', decodeJobState)) ?? {}
+    return (await readFile(this.drive, { role: 'job-state' }, decodeJobState)) ?? {}
   }
 
   save(state: JobState): Promise<void> {
@@ -63,11 +83,26 @@ export class DriveJobState implements JobStateStore {
   }
 }
 
+export class DriveUsage implements UsageLog {
+  private readonly drive: DriveClient
+  constructor(drive: DriveClient) {
+    this.drive = drive
+  }
+
+  async load(): Promise<readonly UsageRecord[]> {
+    return (await readFile(this.drive, { role: 'usage' }, decodeUsage)) ?? []
+  }
+
+  save(records: readonly UsageRecord[]): Promise<void> {
+    return this.drive.write('usage.json', { role: 'usage' }, encodeUsage(records))
+  }
+}
+
 async function readFile<Value>(
   drive: DriveClient,
-  role: string,
+  tags: FileTags,
   decode: (text: string) => Value,
 ): Promise<Value | undefined> {
-  const [file] = await drive.find({ role })
+  const [file] = await drive.find(tags)
   return file && decode(await drive.read(file.id))
 }

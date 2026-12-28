@@ -38,6 +38,16 @@ test('uses Sonnet without tools, and never an API key', async () => {
   expect(seen!.env).toEqual({ CLAUDE_CODE_OAUTH_TOKEN: 'temp', PATH: '/bin' })
 })
 
+test('leaves the draft name out of the schema: the CLI refuses it', async () => {
+  let args: readonly string[] = []
+  const claude = new ClaudeCode({}, async (seen) => {
+    args = seen
+    return { code: 0, stdout: JSON.stringify(reply) }
+  })
+  await claude.ask({ ...request, schema: { $schema: 'https://json-schema.org/x', type: 'object' } })
+  expect(args[args.indexOf('--json-schema') + 1]).toBe('{"type":"object"}')
+})
+
 test.each([
   ['an error reply', 1, JSON.stringify({ is_error: true, subtype: 'error_during_execution' })],
   ['output that is not JSON', 0, 'Please sign in'],

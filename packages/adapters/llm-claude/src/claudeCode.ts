@@ -33,13 +33,15 @@ export class ClaudeCode implements LanguageModel {
   }
 
   async ask({ system, prompt, schema }: ModelRequest): Promise<ModelAnswer> {
+    // The CLI knows no JSON Schema drafts and refuses a schema that names one.
+    const { $schema: _, ...plainSchema } = schema
     const args = [
       '--print',
       ...['--model', model],
       ...['--effort', effort],
       ...['--system-prompt', system],
       ...['--output-format', 'json'],
-      ...['--json-schema', JSON.stringify(schema)],
+      ...['--json-schema', JSON.stringify(plainSchema)],
       // News is untrusted text: no tools, MCP servers, or settings for it to reach.
       ...['--tools', ''],
       ...['--setting-sources', ''],

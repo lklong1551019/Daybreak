@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@daybreak/application": "*",
+    "@daybreak/articles-web": "*",
     "@daybreak/domain": "*",
     "@daybreak/feeds-hn": "*",
     "@daybreak/feeds-rss": "*",

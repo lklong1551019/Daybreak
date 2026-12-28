@@ -8,6 +8,7 @@
       "id": "https://example.com/quoc-hoi",
       "title": "Quốc hội bàn dự án luật",
       "summary": "Tóm tắt ngắn.",
+      "brief": "Một câu cho bản tin.",
       "url": "https://example.com/quoc-hoi.html",
       "sourceName": "VnExpress",
       "topic": "politics",

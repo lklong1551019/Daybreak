@@ -5,6 +5,7 @@ import {
   type Source,
   type Taste,
   topics,
+  type UsageRecord,
 } from '@daybreak/domain'
 import { z } from 'zod'
 
@@ -26,6 +27,7 @@ const editionFile = z.object({
       id: z.string(),
       title: z.string(),
       summary: z.string(),
+      brief: z.exactOptional(z.string()),
       url: webAddress,
       sourceName: z.string(),
       topic,
@@ -66,6 +68,21 @@ const tasteFile = z.object({
   hiddenKeywords: z.array(z.string()),
 })
 
+const count = z.int().min(0)
+const usageFile = z.object({
+  version,
+  records: z.array(
+    z.object({
+      day,
+      step: z.string(),
+      requests: count,
+      inputTokens: count,
+      outputTokens: count,
+      estimatedCostUsd: z.number().min(0),
+    }),
+  ),
+})
+
 const jobStateFile = z.object({ version, digestDay: z.exactOptional(day) })
 
 /** The file exists but is not what this build expects. Names the field, never its value. */
@@ -97,6 +114,7 @@ const readEdition = decoder('edition', editionFile)
 const readSources = decoder('sources', sourcesFile)
 const readTaste = decoder('taste', tasteFile)
 const readJobState = decoder('job-state', jobStateFile)
+const readUsage = decoder('usage', usageFile)
 
 export function decodeEdition(text: string): Edition {
   const { version: _, ...edition } = readEdition(text)
@@ -118,3 +136,6 @@ export function decodeJobState(text: string): { digestDay?: string } {
   return state
 }
 export const encodeJobState = (state: { readonly digestDay?: string }): string => encode(state)
+
+export const decodeUsage = (text: string): readonly UsageRecord[] => readUsage(text).records
+export const encodeUsage = (records: readonly UsageRecord[]): string => encode({ records })

@@ -22,9 +22,10 @@
     <h2>What it accesses</h2>
     <p>
       Only files it creates in Google Drive (scope <code>drive.file</code>, the only one it asks
-      for). It creates a "Daybreak" folder holding one file of news per day and a small file
-      recording when it last ran. A "Daybreak (probe)" folder is used to test the connection. It
-      cannot see any other file in Drive, and does not ask for a profile or email address.
+      for). It creates a "Daybreak" folder holding one file of news per day, and small files
+      recording when it last ran and how many AI tokens it used. A "Daybreak (probe)" folder is used
+      to test the connection. It cannot see any other file in Drive, and does not ask for a profile
+      or email address.
     </p>
 
     <h2>How the data is handled</h2>
@@ -37,6 +38,10 @@
         The Google sign-in token is kept as an encrypted GitHub Actions secret, and on the computer
         used to sign in. It is sent only to Google.
       </li>
+      <li>
+        To pick and sum up stories, public news and the interests the reader saves in the "Daybreak"
+        folder are sent to Claude, an AI service by Anthropic. Nothing else from Drive is.
+      </li>
       <li>Editions older than seven days are permanently deleted from Drive.</li>
       <li>
         The files are plain JSON, protected by the Google account like any other file in Drive.
@@ -47,8 +52,8 @@
     <ul>
       <li>No analytics, tracking, or advertising.</li>
       <li>
-        Google data is never sold, never used to train AI models, and never shared with anyone. The
-        Zalo message holds public news and links.
+        Daybreak never sells Google data and never uses it to train AI models. The Zalo message
+        holds public news and links.
       </li>
     </ul>
 

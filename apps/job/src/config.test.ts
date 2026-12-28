@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { MissingSettingError, required, webUrl, zaloConfig } from './config.ts'
+import { hasClaude, MissingSettingError, required, webUrl, zaloConfig } from './config.ts'
 
 test('a missing or blank setting is named', () => {
   expect(() => required({}, 'ZALO_CHAT_ID')).toThrow(new MissingSettingError('ZALO_CHAT_ID'))
@@ -11,6 +11,11 @@ test('values are trimmed, as a pasted secret often ends with a newline', () => {
     botToken: 'temp',
     chatId: 'temp',
   })
+})
+
+test('the Claude token is optional', () => {
+  expect(hasClaude({ CLAUDE_CODE_OAUTH_TOKEN: ' ' })).toBe(false)
+  expect(hasClaude({ CLAUDE_CODE_OAUTH_TOKEN: 'temp' })).toBe(true)
 })
 
 test('the web address is optional', () => {

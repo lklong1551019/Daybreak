@@ -6,10 +6,12 @@ import {
   decodeJobState,
   decodeSources,
   decodeTaste,
+  decodeUsage,
   encodeEdition,
   encodeJobState,
   encodeSources,
   encodeTaste,
+  encodeUsage,
   UnreadableFileError,
 } from './files.ts'
 
@@ -39,6 +41,12 @@ test('settings and job state survive a round trip', () => {
     digestDay: '2026-12-28',
   })
   expect(decodeJobState(encodeJobState({}))).toEqual({})
+})
+
+test('usage survives a round trip', () => {
+  const usage = { inputTokens: 9, outputTokens: 1, estimatedCostUsd: 0.01 }
+  const records = [{ day: '2026-12-28', step: 'rank', requests: 1, ...usage }]
+  expect(decodeUsage(encodeUsage(records))).toEqual(records)
 })
 
 test('an error names the field but never quotes the value', () => {

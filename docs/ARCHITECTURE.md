@@ -8,17 +8,18 @@ apps/job  ->  packages/adapters/*  ->  packages/application  ->  packages/domain
                      +------------>  packages/contracts  ------------+
 ```
 
-| Module                                                    | One job                                |
-| --------------------------------------------------------- | -------------------------------------- |
-| [domain](../packages/domain/README.md)                    | The rules, as pure functions           |
-| [application](../packages/application/README.md)          | The use cases, and the ports they need |
-| [contracts](../packages/contracts/README.md)              | The JSON files in Drive                |
-| [feeds-rss](../packages/adapters/feeds-rss/README.md)     | RSS and Atom                           |
-| [feeds-hn](../packages/adapters/feeds-hn/README.md)       | Hacker News                            |
-| [store-drive](../packages/adapters/store-drive/README.md) | Google Drive                           |
-| [notify-zalo](../packages/adapters/notify-zalo/README.md) | Zalo Bot                               |
-| [llm-claude](../packages/adapters/llm-claude/README.md)   | Claude Code CLI                        |
-| [job](../apps/job/README.md)                              | Wires them together                    |
+| Module                                                      | One job                                |
+| ----------------------------------------------------------- | -------------------------------------- |
+| [domain](../packages/domain/README.md)                      | The rules, as pure functions           |
+| [application](../packages/application/README.md)            | The use cases, and the ports they need |
+| [contracts](../packages/contracts/README.md)                | The JSON files in Drive                |
+| [feeds-rss](../packages/adapters/feeds-rss/README.md)       | RSS and Atom                           |
+| [feeds-hn](../packages/adapters/feeds-hn/README.md)         | Hacker News                            |
+| [articles-web](../packages/adapters/articles-web/README.md) | The text of an article                 |
+| [store-drive](../packages/adapters/store-drive/README.md)   | Google Drive                           |
+| [notify-zalo](../packages/adapters/notify-zalo/README.md)   | Zalo Bot                               |
+| [llm-claude](../packages/adapters/llm-claude/README.md)     | Claude Code CLI                        |
+| [job](../apps/job/README.md)                                | Wires them together                    |
 
 To add a source type, write an adapter that implements `FeedReader` and list it in
 `apps/job/src/ports.ts`. Nothing else changes.
@@ -28,15 +29,26 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 1. `collectNews`: read every enabled section, keep yesterday's articles (Vietnam time), drop
    labels such as "[Video]" from titles, drop hidden topics and keywords, group one story told by
    several papers.
-2. `buildEdition`: score by topic weight, likes, and coverage. Keep 12, at most 4 per topic.
-3. Save the edition, then `sendDigest`: the top 5, each with its link.
+2. `buildEdition`: `rankNews` has Claude score up to 150 titles in one request. Keep 12, at most 4 per
+   topic. `summarizeNews` reads those 12 articles and sums them up in Vietnamese, 6 to a request.
+3. Save the edition, then `sendDigest`: the top 5, at most 2 per paper, each with its link.
 4. Save the job state, then `purgeOldData`.
 
-| What fails                 | What happens                                        |
-| -------------------------- | --------------------------------------------------- |
-| One feed                   | Logged; the rest goes out                           |
-| Every feed, Drive, or Zalo | The run fails, GitHub emails, 7 am tries again      |
-| Zalo refuses the wording   | Sent again without summaries, then as a bare notice |
+| What fails                       | What happens                                            |
+| -------------------------------- | ------------------------------------------------------- |
+| One feed                         | Logged; the rest goes out                               |
+| Every feed, Drive, or Zalo       | The run fails, GitHub emails, 7 am tries again          |
+| Zalo refuses the wording         | Sent again without summaries, then as a bare notice     |
+| Claude, in any way               | Ranked by rules, with the papers' own descriptions      |
+| Zalo, after the edition is saved | 7 am sends the saved edition; Claude is not asked again |
+
+## Claude
+
+`MeteredModel` stands between the use cases and the model. Before each request it checks the daily limit
+of 100,000 tokens, counting what the request is likely to need. After it, it saves the usage and checks
+the answer's shape. A normal morning takes 3 requests and about 40,000 tokens.
+
+Claude never supplies a link: a summary holding one is dropped.
 
 ## Files in Drive
 
@@ -46,6 +58,7 @@ One folder, `Daybreak`. Files are found by hidden tags (`appProperties`), never 
 | ---------------------------- | ---------- | --------------------------------------- |
 | `edition-<day>.json`         | job        | 7 days, then deleted for good           |
 | `job-state.json`             | job        | always, one small file                  |
+| `usage.json`                 | job        | 90 days of token counts                 |
 | `sources.json`, `taste.json` | apps       | always; defaults apply until they exist |
 
 The job and the apps never write the same file, so there is nothing to merge.

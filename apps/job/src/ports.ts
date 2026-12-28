@@ -1,28 +1,34 @@
 import type { MorningPorts } from '@daybreak/application'
+import { WebArticleReader } from '@daybreak/articles-web'
 import { HackerNewsReader } from '@daybreak/feeds-hn'
 import { RssReader } from '@daybreak/feeds-rss'
+import { ClaudeCode } from '@daybreak/llm-claude'
 import { ZaloMessenger } from '@daybreak/notify-zalo'
 import {
   DriveClient,
   DriveEditions,
   DriveJobState,
   DriveSettings,
+  DriveUsage,
   GoogleAuth,
 } from '@daybreak/store-drive'
-import { defaultSettings } from '@daybreak/domain'
-import { googleCredentials, zaloConfig } from './config.ts'
+import { defaultSettings, type UsageRecord } from '@daybreak/domain'
+import { googleCredentials, hasClaude, zaloConfig } from './config.ts'
 
 const shared = {
   clock: { now: () => new Date() },
   readers: [new RssReader(), new HackerNewsReader()],
+  articles: new WebArticleReader(),
   log: { info: (text: string) => console.log(text), warn: (text: string) => console.warn(text) },
 }
 
-/** The real thing: Drive and Zalo. */
+/** The real thing: Claude, Drive, and Zalo. */
 export function livePorts(env: NodeJS.ProcessEnv): MorningPorts {
   const drive = new DriveClient(new GoogleAuth(googleCredentials(env)), 'main')
   return {
     ...shared,
+    model: hasClaude(env) ? new ClaudeCode(env) : undefined,
+    usage: new DriveUsage(drive),
     settings: new DriveSettings(drive),
     editions: new DriveEditions(drive),
     state: new DriveJobState(drive),
@@ -31,11 +37,27 @@ export function livePorts(env: NodeJS.ProcessEnv): MorningPorts {
 }
 
 /** Real news, but nothing is saved or sent: the digest is printed. */
-export function dryRunPorts(): MorningPorts {
+export function dryRunPorts(env: NodeJS.ProcessEnv, withClaude: boolean): MorningPorts {
+  // Uses the account Claude Code is signed in with on this Mac.
+  const { CLAUDE_CODE_OAUTH_TOKEN: _, ...signedIn } = env
+  let used: readonly UsageRecord[] = []
   return {
     ...shared,
+    model: withClaude ? new ClaudeCode(signedIn) : undefined,
+    usage: {
+      load: async () => used,
+      save: async (records) => {
+        used = records
+        console.log(`tokens: ${JSON.stringify(records.at(-1))}`)
+      },
+    },
     settings: { load: async () => defaultSettings },
-    editions: { save: async () => {}, days: async () => [], delete: async () => {} },
+    editions: {
+      load: async () => undefined,
+      save: async () => {},
+      days: async () => [],
+      delete: async () => {},
+    },
     state: { load: async () => ({}), save: async () => {} },
     messenger: {
       messageLimit: 2000,

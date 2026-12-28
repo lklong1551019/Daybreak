@@ -1,0 +1,11 @@
+{
+  "name": "@daybreak/articles-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@daybreak/application": "*",
+    "entities": "^9.0.0"
+  }
+}

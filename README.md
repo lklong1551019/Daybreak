@@ -8,15 +8,17 @@ reader's taste, saves the edition to Google Drive, and sends the top five over Z
 - **Sources**: VnExpress, Thanh Niên, Android Developers Blog, Google Blog, 9to5Google, Android
   Authority, Hacker News. Every item links to the original.
 - **Seven days only**: older editions are permanently deleted from Drive.
+- **Claude as the editor**: it picks the stories and sums them up in Vietnamese, on the reader's own Pro
+  plan, within 100,000 tokens a day. Without it, the paper still comes out.
 - **No server**: GitHub Actions runs the job, with a second try at 7 am.
 - **Private data stays private**: news and taste live in Drive, tokens in GitHub secrets.
 
-| Part                                                   | State   |
-| ------------------------------------------------------ | ------- |
-| Morning job (gather, rank by rules, save, send, purge) | built   |
-| Ranking and summaries by Claude                        | planned |
-| macOS app: icon and update window                      | shell   |
-| Web app, reading the paper on the Mac                  | planned |
+| Part                                                  | State   |
+| ----------------------------------------------------- | ------- |
+| Morning job (gather, rank, sum up, save, send, purge) | built   |
+| Ranking and summaries by Claude, with a daily limit   | built   |
+| macOS app: icon and update window                     | shell   |
+| Web app, reading the paper on the Mac                 | planned |
 
 ## Try it
 
@@ -28,6 +30,16 @@ npm run morning:dry-run
 ```
 
 To run it for real, follow [docs/SETUP.md](docs/SETUP.md).
+
+## Tokens that expire
+
+| GitHub secret             | Lasts                             | To renew                                        |
+| ------------------------- | --------------------------------- | ----------------------------------------------- |
+| `CLAUDE_CODE_OAUTH_TOKEN` | 1 year                            | `claude setup-token`, then replace the secret   |
+| `GOOGLE_REFRESH_TOKEN`    | Until revoked, or 6 months unused | `npm run google:login`, then replace the secret |
+
+When the Claude token expires the digest still comes, without Vietnamese summaries. Steps are in
+[docs/SETUP.md](docs/SETUP.md#3-claude).
 
 ## Docs
 

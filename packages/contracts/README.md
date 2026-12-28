@@ -2,7 +2,7 @@
 
 The JSON files in Google Drive, checked on the way in.
 
-**Owns**: the format and `version` of `edition`, `sources`, `taste`, and `job-state`. `fixtures/`
+**Owns**: the format and `version` of `edition`, `sources`, `taste`, `usage`, and `job-state`. `fixtures/`
 holds examples that every app must read the same way.
 
 **Must not**: do any I/O. An error names the bad field, never its value.

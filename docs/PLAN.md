@@ -3,7 +3,7 @@
 Báo cá nhân cho macOS và web: mỗi sáng 6 giờ gom tin hôm qua, lọc theo gu, lưu vào Google Drive và gửi
 tóm tắt qua Zalo bot. App và repo tên Daybreak; "Bản Tin Sáng" là tên tờ báo hiện trên trang.
 
-Cập nhật: 28/12/2026. Trạng thái: phase 1 đã viết xong và có test, đã push, chờ secrets để chạy thật.
+Cập nhật: 28/12/2026. Trạng thái: phase 1 chạy thật, phase 2 đã viết xong và có test.
 Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 
 ## 1. Đã chốt
@@ -149,12 +149,12 @@ Bạn chạy `claude setup-token` trên máy, rồi tự dán token vào GitHub 
 |---|---|
 | Lọc bằng luật trước khi gọi LLM | Tối đa 150 tiêu đề |
 | Chỉ đọc nội dung bài điểm cao | 12 bài, cắt bớt bài quá dài |
-| Gộp nhiều tin vào một request | Khoảng 4 request mỗi ngày |
+| Gộp nhiều tin vào một request | 3 request mỗi ngày |
 | Daily limit | 100K token, kiểm tra trước mỗi request |
 | Chạm daily limit, hết rate limit hoặc lỗi | Vẫn gửi bản tin, dùng mô tả có sẵn trong RSS |
 
-Ước tính 60-80K token/ngày, tương đương khoảng 0,3 USD/ngày theo giá API Sonnet 5.6 (2 / 10 USD mỗi triệu
-input/output token). Bạn không bị tính số tiền này. Phase 0 sẽ đo con số thật.
+Đo ngày 28/12/2026 với tin thật: 3 request, khoảng 37K token, estimated cost khoảng 0,17 USD theo số Claude Code
+báo. Bạn không bị tính số tiền này.
 
 ### Màn Token và chi phí
 

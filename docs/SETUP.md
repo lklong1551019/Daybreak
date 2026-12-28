@@ -31,16 +31,23 @@ In "Testing" the sign-in expires after 7 days. To publish the app:
 
 ## 3. Claude
 
+Claude picks and sums up the news on your own Pro plan, through a token that lasts **one year**.
+
 1. In Claude, Settings > Usage: turn off usage credits, so nothing is ever billed.
-2. Sign in with the personal Pro account, not a work one (`claude auth status` shows the plan).
-3. Run `claude setup-token` and paste the result straight into the GitHub secret
-   `CLAUDE_CODE_OAUTH_TOKEN`. This Mac does not need a copy. It lasts a year.
+2. In Claude, Settings > Privacy: turn off using your chats to improve the models.
+3. Run `claude setup-token` and, in the browser, choose the personal Pro account, not a work one.
+4. Paste the result straight into the GitHub secret `CLAUDE_CODE_OAUTH_TOKEN`. This Mac does not need a
+   copy.
+5. Put a reminder in your calendar for eleven months from now.
 
 GitHub encrypts the secret, never shows it again, and hides it in logs. Only a step that names it gets
-it, and pull requests from forks never do. If it may have leaked, delete the secret and revoke the
-token in the Claude account.
+it, and pull requests from forks never do.
 
-Only the probe uses it so far.
+**Renewing.** Repeat steps 3 and 4, with the pencil next to the secret, then run the **Probe** workflow
+with `claude`. An expired token does not stop the paper: the digest still comes, but with the papers' own
+descriptions, English ones included, and the Morning log says `language model: Claude Code failed`.
+
+**If it may have leaked**, delete the secret and revoke the token in the Claude account.
 
 ## 4. Check each service
 
