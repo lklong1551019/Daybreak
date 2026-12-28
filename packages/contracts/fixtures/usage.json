@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "day": "2026-12-28",
+      "step": "rank",
+      "requests": 1,
+      "inputTokens": 14000,
+      "outputTokens": 4000,
+      "estimatedCostUsd": 0.068
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "suggestions": [
+    {
+      "url": "https://example.com/a",
+      "want": "more",
+      "title": "A",
+      "phrases": ["Compose performance", "Android"]
+    },
+    {
+      "url": "https://example.com/b?c=1",
+      "want": "less",
+      "title": "B",
+      "phrases": []
+    }
+  ]
+}

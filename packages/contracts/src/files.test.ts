@@ -86,3 +86,27 @@ test('an error names the field but never quotes the value', () => {
   expect(() => decodeJobState(bad)).toThrow(/^job-state is unreadable: digestDay \(custom\)$/)
   expect(() => decodeJobState('{')).toThrow('not JSON')
 })
+
+// The macOS app reads and writes the same files in Swift, against the same examples.
+describe('shared fixtures', () => {
+  const same = (name: string, rewrite: (text: string) => string) => {
+    const text = readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8')
+    expect(JSON.parse(rewrite(text))).toEqual(JSON.parse(text))
+  }
+
+  test('every file is written back as it was read', () => {
+    same('edition', (text) => encodeEdition(decodeEdition(text)))
+    same('default-sources', (text) => encodeSources(decodeSources(text)))
+    same('default-taste', (text) => encodeTaste(decodeTaste(text)))
+    same('reading', (text) => encodeReading(decodeReading(text)))
+    same('inbox', (text) => encodeInbox(decodeInbox(text)))
+    same('suggestions', (text) => encodeSuggestions(decodeSuggestions(text)))
+    same('usage', (text) => encodeUsage(decodeUsage(text)))
+    same('job-state', (text) => encodeJobState(decodeJobState(text)))
+  })
+
+  test('the defaults are the ones the job uses', () => {
+    same('default-sources', () => encodeSources(defaultSettings.sources))
+    same('default-taste', () => encodeTaste(defaultSettings.taste))
+  })
+})

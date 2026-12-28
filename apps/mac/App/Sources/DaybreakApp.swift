@@ -1,3 +1,6 @@
+import Domain
+import Drive
+import Reader
 import SwiftUI
 import Updates
 
@@ -9,12 +12,16 @@ struct DaybreakApp: App {
         feed: GitHubReleaseFeed()
     )
 
+    @State private var paper: Paper = isDemo ? .demo : .live
+
     var body: some Scene {
         Window("Daybreak", id: "main") {
-            MainView(updates: updates)
+            MainView(paper: paper, updates: updates)
         }
+        .defaultSize(width: 1240, height: 860)
         .commands {
             CommandGroup(after: .appInfo) { UpdateCommand(updates: updates) }
+            CommandGroup(replacing: .newItem) { PaperCommands(paper: paper) }
         }
         Window("Cập nhật", id: UpdateView.windowID) {
             UpdateView(model: updates)
@@ -24,18 +31,53 @@ struct DaybreakApp: App {
     }
 }
 
-/// Stands in for the paper until the app can read editions.
+/// `open -a Daybreak --args --demo`: an invented paper, without an account.
+private let isDemo = CommandLine.arguments.contains("--demo")
+
+extension Paper {
+    fileprivate static var live: Paper {
+        let auth = GoogleAuth(
+            client: GoogleClient(id: Bundle.main.text("GoogleClientID")),
+            keychainService: Bundle.main.bundleIdentifier ?? "Daybreak"
+        )
+        return Paper(account: auth, library: DriveLibrary(auth: auth), snapshots: FileSnapshotStore())
+    }
+
+    fileprivate static var demo: Paper {
+        Paper(
+            account: DemoAccount(),
+            library: DemoLibrary(today: Day(containing: .now)),
+            snapshots: MemorySnapshotStore()
+        )
+    }
+}
+
 private struct MainView: View {
+    let paper: Paper
     let updates: UpdateModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text("Bản Tin Sáng").font(.system(.largeTitle, design: .serif, weight: .bold))
-            Text("Số báo sẽ hiện ở đây.").foregroundStyle(.secondary)
+        Group {
+            if isDemo {
+                ReaderView(paper: paper).environment(\.pictures, DemoPictures())
+            } else {
+                ReaderView(paper: paper)
+            }
         }
-        .frame(minWidth: 480, minHeight: 320)
         .task { await updates.watch { openWindow(id: UpdateView.windowID) } }
+    }
+}
+
+private struct PaperCommands: View {
+    let paper: Paper
+
+    var body: some View {
+        Button("Tải lại") { Task { await paper.load() } }
+            .keyboardShortcut("r")
+            .disabled(paper.isSignedIn != true || paper.isLoading)
+        Button("Đăng xuất Google") { Task { await paper.signOut() } }
+            .disabled(paper.isSignedIn != true)
     }
 }
 

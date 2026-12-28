@@ -26,7 +26,7 @@ step readmes scripts/check-readmes.sh
 if command -v xcodebuild >/dev/null; then
   step swift-test swift test --package-path apps/mac/Packages
   step swift-format xcrun swift-format lint --strict --recursive \
-    apps/mac/App apps/mac/Packages/Package.swift apps/mac/Packages/Domain apps/mac/Packages/Updates scripts
+    apps/mac/App apps/mac/Packages/{Package.swift,Domain,Drive,Reader,Updates} scripts
   step mac-build xcodebuild -project apps/mac/Daybreak.xcodeproj -scheme Daybreak \
     -configuration Debug -derivedDataPath .build/xcode build
 else

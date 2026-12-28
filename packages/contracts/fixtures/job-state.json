@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "digestDay": "2026-12-28",
+  "report": {
+    "startedAt": "2026-12-27T23:03:00.000Z",
+    "finishedAt": "2026-12-27T23:05:30.500Z",
+    "sources": [
+      {
+        "id": "vnexpress",
+        "articles": 40,
+        "complete": true
+      },
+      {
+        "id": "thanhnien",
+        "articles": 0,
+        "complete": false
+      }
+    ]
+  }
+}

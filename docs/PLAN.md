@@ -3,7 +3,7 @@
 Báo cá nhân cho macOS và web: mỗi sáng 6 giờ gom tin hôm qua, lọc theo gu, lưu vào Google Drive và gửi
 tóm tắt qua Zalo bot. App và repo tên Daybreak; "Bản Tin Sáng" là tên tờ báo hiện trên trang.
 
-Cập nhật: 28/12/2026. Trạng thái: phase 1 chạy thật, phase 2, 3 và 4 đã viết xong và có test.
+Cập nhật: 28/12/2026. Trạng thái: phase 1 chạy thật, phase 2 đến 5 đã viết xong và có test.
 Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 
 ## 1. Đã chốt

@@ -19,7 +19,7 @@ reader's taste, saves the edition to Google Drive, and sends the top five over Z
 | Ranking and summaries by Claude, with a daily limit   | built |
 | Web app: read, read later, taste, sources, tokens     | built |
 | Teaching taste with a link, confirmed by the reader   | built |
-| macOS app: icon and update window                     | shell |
+| macOS app: the same, readable offline, with updates   | built |
 
 ## Try it
 

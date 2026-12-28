@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "url": "https://example.com/a",
+      "want": "more"
+    },
+    {
+      "url": "https://example.com/b?c=1",
+      "want": "less",
+      "title": "Bớt tin này"
+    }
+  ]
+}

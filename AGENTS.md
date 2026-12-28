@@ -13,7 +13,7 @@ state from a previous session and is not tracked in git.
 
 A personal newspaper for one reader. A TypeScript job on GitHub Actions gathers yesterday's news
 at 6 am (fallback 7 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
-Zalo. A web app reads the same files, and a macOS app will. Plan and decisions:
+Zalo. A web app and a macOS app read the same files. Plan and decisions:
 [docs/PLAN.md](docs/PLAN.md).
 
 ## Invariants
@@ -59,7 +59,7 @@ older build would misread needs a new `version`.
 | `packages/adapters/*`  | One module per outside service                           |
 | `apps/job`             | Morning job, probes, sign-in helpers                     |
 | `apps/web`             | The paper in the browser, on GitHub Pages under `/app/`  |
-| `apps/mac`             | macOS app: icon, update window; reading comes later      |
+| `apps/mac`             | The paper on the Mac, readable offline; update window    |
 | `.github/workflows`    | CI, morning schedule, probes, Pages                      |
 | `site/`                | Home page and privacy policy, on GitHub Pages            |
 | `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
@@ -93,6 +93,7 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
   say why, not what.
 - Node runs the TypeScript directly: no enums, no parameter properties, `.ts` in imports.
 - Use cases and rules never call `new Date()` or `fetch`; they get a clock or a port.
+- A rule both TypeScript and Swift need is tested on both sides against `packages/contracts/fixtures`.
 - Swift: one package in `apps/mac/Packages`, Swift Testing, build settings only in `Base.xcconfig`.
 - Tests use fakes and recorded shapes: no network, no accounts, no tokens.
 - UI text is Vietnamese. Technical terms with no good Vietnamese word stay in English (input,
@@ -111,7 +112,7 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
 
 ## Secrets - never read, print, or commit
 
-- `.env.local` and any `.env*` except `.env.example`, `client_secret*.json`.
+- `.env.local` and any `.env*` except `.env.example`, `client_secret*.json`, `Secrets.xcconfig`.
 - An example value is the literal `temp`.
 - The Zalo token is part of its request address: an error never carries the address.
 
@@ -129,3 +130,5 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
 6. **Claude Code is pinned in two workflows,** `morning.yml` and `probe.yml`: change both. Its `--bare`
    mode ignores the Pro token, and it refuses a JSON Schema that has `$schema`.
 7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.
+8. **The Mac app is signed ad-hoc,** so the data protection keychain refuses it. The
+   sign-in is in the login keychain, and macOS may ask once after an update.

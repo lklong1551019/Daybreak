@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		FC323BAFF673A01B65FEE021 /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = 787A39E901A9ADD5BA71224D /* Domain */; };
 		9A691F25851309157FC9ECD7 /* Updates in Frameworks */ = {isa = PBXBuildFile; productRef = 7EEF8F1230845A620364BCCB /* Updates */; };
+		A1D0C3B2E4F5061728394A5B /* Drive in Frameworks */ = {isa = PBXBuildFile; productRef = B2E1D4C3F506172839405B6C /* Drive */; };
+		C3F2E5D406172839405A6C7D /* Reader in Frameworks */ = {isa = PBXBuildFile; productRef = D403F6E5172839405A6B7D8E /* Reader */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +33,8 @@
 			files = (
 				FC323BAFF673A01B65FEE021 /* Domain in Frameworks */,
 				9A691F25851309157FC9ECD7 /* Updates in Frameworks */,
+				A1D0C3B2E4F5061728394A5B /* Drive in Frameworks */,
+				C3F2E5D406172839405A6C7D /* Reader in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -81,6 +85,8 @@
 			packageProductDependencies = (
 				787A39E901A9ADD5BA71224D /* Domain */,
 				7EEF8F1230845A620364BCCB /* Updates */,
+				B2E1D4C3F506172839405B6C /* Drive */,
+				D403F6E5172839405A6B7D8E /* Reader */,
 			);
 			productName = Daybreak;
 			productReference = 6B293C93F6BC91094BD5CF07 /* Daybreak.app */;
@@ -304,6 +310,14 @@
 		7EEF8F1230845A620364BCCB /* Updates */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Updates;
+		};
+		B2E1D4C3F506172839405B6C /* Drive */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Drive;
+		};
+		D403F6E5172839405A6B7D8E /* Reader */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Reader;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

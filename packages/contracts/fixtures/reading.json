@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "marks": [
+    {
+      "day": "2026-12-28",
+      "id": "https://example.com/kotlin",
+      "read": true,
+      "later": false
+    },
+    {
+      "day": "2026-12-27",
+      "id": "a",
+      "read": false,
+      "later": true
+    }
+  ]
+}

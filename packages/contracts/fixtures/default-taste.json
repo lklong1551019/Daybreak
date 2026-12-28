@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "topics": {
+    "android": 3,
+    "tech": 2,
+    "politics": 2,
+    "world": 1,
+    "science": 1,
+    "other": 0.5
+  },
+  "likes": [
+    "Android",
+    "Jetpack Compose",
+    "Kotlin",
+    "AI",
+    "LLM",
+    "open source",
+    "Quốc hội",
+    "Chính phủ",
+    "Thủ tướng",
+    "Bộ Chính trị",
+    "Tổng Bí thư",
+    "Chủ tịch nước",
+    "nghị định",
+    "dự án luật"
+  ],
+  "dislikes": [],
+  "hiddenKeywords": ["showbiz", "hoa hậu", "tai nạn", "va chạm", "giết người", "tử vong"]
+}

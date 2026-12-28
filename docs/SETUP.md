@@ -71,7 +71,20 @@ work from GitHub: a paper can block foreign addresses.
    the Google account that holds the "Daybreak" folder.
 5. Add the variable `WEB_URL` with that address, so the digest ends with a link to the whole edition.
 
-## 6. Go
+## 6. macOS app
+
+1. In the same Google Cloud project, create an OAuth client of type **iOS**, with bundle id
+   `com.lklong1997.Daybreak`. This type has no secret. App Store id and team id stay empty.
+2. `cp apps/mac/Config/Secrets.example.xcconfig apps/mac/Config/Secrets.xcconfig`, and put the client id
+   in `GOOGLE_CLIENT_ID`. Git ignores the copy.
+3. Run `scripts/install-app.sh`, then sign in with the Google account that holds the "Daybreak" folder,
+   and leave the Drive box ticked.
+
+The sign-in stays in the login keychain. macOS may ask for permission after an update, since an app signed
+for one Mac only looks new each time; choose **Always Allow**. To avoid the question, sign with your own
+certificate: `CODE_SIGN_IDENTITY = Apple Development` in `apps/mac/Config/Local.xcconfig`.
+
+## 7. Go
 
 Run the **Morning** workflow once by hand. After that it runs by itself at 6:03 and 7:03.
 

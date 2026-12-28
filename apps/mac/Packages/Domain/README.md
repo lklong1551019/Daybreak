@@ -2,8 +2,12 @@
 
 Rules of the macOS app.
 
-**Owns**: `Release`, how `releases.json` is read, which build is newer, the `ReleaseFeed` port.
+**Owns**: the paper as the files in Drive describe it, each change the reader can make (`ReaderChange`) and
+what it does, page layout, token totals, `Release`, and the ports: `Library`, `Account`, `SnapshotStore`,
+`ReleaseFeed`.
 
-**Must not**: import anything but Foundation.
+**Must not**: import anything but Foundation. Leave a change that means "toggle": a change may be applied
+more than once.
 
-**Tests**: include the real `releases.json` of this repository.
+**Tests**: mirror `packages/domain`. The default sources and taste are compared with the job's own in
+`Drive/Tests`. Releases are read from the real `releases.json`.

@@ -24,7 +24,9 @@ ENABLE_APP_SANDBOX = YES
 ENABLE_HARDENED_RUNTIME = YES
 ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES
 
+// App/Info.plist holds only the Google client id; Xcode adds the rest.
 GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = App/Info.plist
 INFOPLIST_KEY_CFBundleDisplayName = Daybreak
 INFOPLIST_KEY_CFBundleDisplayName[config=Debug] = Daybreak Dev
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.news
@@ -35,3 +37,5 @@ ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO
 ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
 
 #include? "Local.xcconfig"
+// The Google client; copy Secrets.example.xcconfig. Without it the app cannot sign in.
+#include? "Secrets.xcconfig"

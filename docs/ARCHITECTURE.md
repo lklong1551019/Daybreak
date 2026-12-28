@@ -21,6 +21,7 @@ apps/job, apps/web  ->  packages/adapters/*  ->  packages/application  ->  packa
 | [llm-claude](../packages/adapters/llm-claude/README.md)     | Claude Code CLI                        |
 | [job](../apps/job/README.md)                                | Wires them together for the morning    |
 | [web](../apps/web/README.md)                                | Shows the paper in the browser         |
+| [mac](../apps/mac/README.md)                                | Shows the paper on the Mac, in Swift   |
 
 To add a source type, write an adapter that implements `FeedReader` and list it in
 `apps/job/src/ports.ts`. Nothing else changes.
@@ -81,8 +82,18 @@ only hidden topics and keywords remove news.
 
 ## The macOS app
 
-A shell so far: icon, empty main window, update window. See [apps/mac](../apps/mac/README.md) and
-[RELEASE.md](RELEASE.md).
+Swift modules with the same direction of dependencies: `App -> Reader, Drive, Updates -> Domain`. The few
+rules both sides need are written twice, in TypeScript and in Swift, and both are tested against
+`packages/contracts/fixtures`.
+
+What the reader does is kept as a list of changes, on top of the last copy of the paper. Both are in one
+file in the app's sandbox, so the app opens at once, reads offline, and saves the changes when Drive is
+reachable again. News older than seven days is dropped from that copy too, and signing out deletes it.
+
+The Google clients of the job, the web app, and this app are three clients of one Google Cloud project:
+Drive shows an app only the files its own project made.
+
+See [apps/mac](../apps/mac/README.md) and [RELEASE.md](RELEASE.md).
 
 ## The public site
 

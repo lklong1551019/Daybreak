@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "vnexpress",
+      "name": "VnExpress",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "thoi-su",
+          "name": "Thời sự",
+          "topic": "politics",
+          "enabled": true,
+          "url": "https://vnexpress.net/rss/thoi-su.rss"
+        },
+        {
+          "id": "the-gioi",
+          "name": "Thế giới",
+          "topic": "world",
+          "enabled": true,
+          "url": "https://vnexpress.net/rss/the-gioi.rss"
+        },
+        {
+          "id": "khoa-hoc-cong-nghe",
+          "name": "Khoa học công nghệ",
+          "topic": "science",
+          "enabled": true,
+          "url": "https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss"
+        },
+        {
+          "id": "kinh-doanh",
+          "name": "Kinh doanh",
+          "topic": "other",
+          "enabled": false,
+          "url": "https://vnexpress.net/rss/kinh-doanh.rss"
+        }
+      ]
+    },
+    {
+      "id": "thanhnien",
+      "name": "Thanh Niên",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "thoi-su",
+          "name": "Thời sự",
+          "topic": "politics",
+          "enabled": true,
+          "url": "https://thanhnien.vn/rss/thoi-su.rss"
+        },
+        {
+          "id": "the-gioi",
+          "name": "Thế giới",
+          "topic": "world",
+          "enabled": true,
+          "url": "https://thanhnien.vn/rss/the-gioi.rss"
+        }
+      ]
+    },
+    {
+      "id": "android-developers",
+      "name": "Android Developers Blog",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "all",
+          "name": "Tất cả",
+          "topic": "android",
+          "enabled": true,
+          "url": "https://android-developers.googleblog.com/feeds/posts/default"
+        }
+      ]
+    },
+    {
+      "id": "google-blog-android",
+      "name": "Google Blog, mục Android",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "all",
+          "name": "Tất cả",
+          "topic": "android",
+          "enabled": true,
+          "url": "https://blog.google/products/android/rss/"
+        }
+      ]
+    },
+    {
+      "id": "9to5google",
+      "name": "9to5Google",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "all",
+          "name": "Tất cả",
+          "topic": "android",
+          "enabled": true,
+          "url": "https://9to5google.com/feed/"
+        }
+      ]
+    },
+    {
+      "id": "android-authority",
+      "name": "Android Authority",
+      "kind": "rss",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "all",
+          "name": "Tất cả",
+          "topic": "android",
+          "enabled": true,
+          "url": "https://www.androidauthority.com/feed/"
+        }
+      ]
+    },
+    {
+      "id": "hacker-news",
+      "name": "Hacker News",
+      "kind": "hacker-news",
+      "enabled": true,
+      "sections": [
+        {
+          "id": "top",
+          "name": "Nổi bật",
+          "topic": "tech",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}
