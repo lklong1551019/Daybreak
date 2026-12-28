@@ -1,0 +1,111 @@
+# AGENTS.md
+
+Working notes for anyone, human or agent, changing this repository. Only what cannot be read off
+the code. For how the pieces fit together, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+`CLAUDE.md` is a symlink to this file; edit this file only.
+
+## Read first
+
+If `HANDOFF.md` exists at the repository root, read it before anything else. It carries in-flight
+state from a previous session and is not tracked in git.
+
+## What this is
+
+A personal newspaper for one reader. A TypeScript job on GitHub Actions gathers yesterday's news
+at 6 am (fallback 7 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
+Zalo. A web app and a macOS app come later and read the same files. Plan and decisions:
+[docs/PLAN.md](docs/PLAN.md).
+
+## Invariants
+
+**Dependencies point inward.** `domain` imports nothing. `application` imports `domain` and
+reaches the world through `ports.ts`. An adapter never imports another adapter. Only `apps/*`
+sees everything. `eslint.config.js` enforces this.
+
+**Nothing older than seven days stays in Drive.** Deletion is permanent, so `expiredDays` refuses
+an abnormal number of days and a file with an unreadable day is left alone. Never loosen either.
+
+**Test data never meets real data.** Every Drive query names its `space`. Probes use `probe`, the
+job uses `main`.
+
+**The digest goes out once a day.** State is saved after sending: a crash repeats a digest, never
+loses one. The 7 am run only cleans up when 6 am succeeded.
+
+**Every item links to its original source.** A link is never cut; an item is never split.
+
+**Claude runs on the reader's Pro plan.** `ANTHROPIC_API_KEY` is removed from its environment, since
+it would bill an API account. The digest must work without Claude.
+
+**News is untrusted text.** Only http and https links are kept, tags are stripped, and Claude gets
+no tools.
+
+**The Drive files are a contract.** `packages/contracts` defines them for every app. A change an
+older build would misread needs a new `version`.
+
+## Layout
+
+| Path                   | Role                                                  |
+| ---------------------- | ----------------------------------------------------- |
+| `packages/domain`      | Rules: days, filter, dedupe, rank, digest, retention  |
+| `packages/application` | Use cases and ports                                   |
+| `packages/contracts`   | Drive file formats, with fixtures shared by every app |
+| `packages/adapters/*`  | One module per outside service                        |
+| `apps/job`             | Morning job, probes, sign-in helpers                  |
+| `.github/workflows`    | CI, morning schedule, probes                          |
+| `scripts/`             | `verify.sh`, module README check, git hooks           |
+
+Every module has a `README.md` (Owns, Must not, Tests). The pre-commit hook rejects one without.
+
+## Build and test
+
+```bash
+npm ci
+scripts/git-hooks/install.sh   # once per clone
+scripts/verify.sh              # typecheck, lint, format, tests, CVEs, secrets; before every commit
+npm run morning:dry-run        # real feeds, prints the digest, saves and sends nothing
+```
+
+## After each feature
+
+1. Clean up and refactor what changed.
+2. Check for CVEs (`npm audit`, part of `verify.sh`) and for performance problems.
+3. Update the docs it touches: the module `README.md`, `docs/`, this file.
+4. Run `scripts/verify.sh`.
+5. Commit and push.
+
+## Code
+
+- Names are clean and concise, and still easy to read. No abbreviations to decode.
+- Doc comments are short, one line when possible, and only where the name is not enough. Comments
+  say why, not what.
+- Node runs the TypeScript directly: no enums, no parameter properties, `.ts` in imports.
+- Use cases and rules never call `new Date()` or `fetch`; they get a clock or a port.
+- Tests use fakes and recorded shapes: no network, no accounts, no tokens.
+- UI text is Vietnamese. Technical terms with no good Vietnamese word stay in English (input,
+  output, token).
+- Docs, code, and commits are in English, with plain ASCII punctuation: a hyphen, never an em dash.
+- No new `.md` at the root beyond this file and `README.md`.
+
+## Commits
+
+- Plain `git commit`. No commit skill.
+- Subject `type: summary`, lowercase, no trailing period, at most 72 characters. Types: `feat`,
+  `fix`, `ui`, `perf`, `refactor`, `test`, `build`, `ci`, `chore`, `docs`, `revert`.
+- `feat`, `fix`, `ui`, and `perf` subjects become release notes: write them for the reader.
+- No AI attribution and no generated trailer. No `--no-verify`.
+- Stage explicit paths; never `git add -A` or `git add .`.
+
+## Secrets - never read, print, or commit
+
+- `.env.local` and any `.env*` except `.env.example`, `client_secret*.json`.
+- An example value is the literal `temp`.
+- The Zalo token is part of its request address: an error never carries the address.
+
+## Gotchas
+
+1. **Thanh Niên writes two-digit years and HTML entities inside CDATA.** `parseFeed` tests hold
+   the real shapes; add one when a paper changes.
+2. **VnExpress "tin mới nhất" is empty and Thanh Niên's home feed spans five hours.** Use section
+   feeds, which reach back past yesterday.
+3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it.
+4. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.

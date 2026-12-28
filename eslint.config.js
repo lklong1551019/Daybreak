@@ -1,0 +1,72 @@
+import js from '@eslint/js'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+// Dependencies point inward: apps -> adapters -> application -> domain. Each block lists what a
+// layer must not import; `npm run lint` fails when one does. See docs/ARCHITECTURE.md.
+const adapters = [
+  '@daybreak/feeds-*',
+  '@daybreak/llm-*',
+  '@daybreak/store-*',
+  '@daybreak/notify-*',
+  '@daybreak/job',
+]
+const layer = (files, group, message) => ({
+  files,
+  ignores: ['**/*.test.ts'],
+  rules: { 'no-restricted-imports': ['error', { patterns: [{ group, message }] }] },
+})
+
+export default tseslint.config(
+  { ignores: ['**/dist', '**/node_modules', 'coverage'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: { globals: globals.node },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
+  layer(
+    ['packages/domain/**/*.ts'],
+    ['@daybreak/*', 'node:*', 'zod', 'fast-xml-parser'],
+    'domain is pure: it imports only its own files.',
+  ),
+  // The clock and the network are ports. Domain code gets the time as an argument.
+  {
+    files: ['packages/domain/**/*.ts', 'packages/application/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': ['error', 'fetch', 'process'],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'Use Clock.',
+        },
+        {
+          selector: "MemberExpression[object.name='Date'][property.name='now']",
+          message: 'Use Clock.',
+        },
+      ],
+    },
+  },
+  layer(
+    ['packages/application/**/*.ts'],
+    [...adapters, '@daybreak/contracts', 'node:*'],
+    'application depends on domain only; reach the outside world through a port.',
+  ),
+  layer(
+    ['packages/contracts/**/*.ts'],
+    [...adapters, '@daybreak/application'],
+    'contracts depends on domain only.',
+  ),
+  layer(
+    ['packages/adapters/**/*.ts'],
+    adapters,
+    'an adapter never imports another adapter or an app.',
+  ),
+)

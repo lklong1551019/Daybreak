@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Quick guard for every commit; scripts/verify.sh holds the full set of checks.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+. scripts/secret-patterns.sh
+fail=0
+error() { echo "ERROR: $1" >&2; fail=1; }
+
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+blocked=$(grep -E '(^|/)(\.env(\..*)?|client_secret.*\.json|.*\.p12|.*\.mobileprovision|Secrets\.xcconfig|Local\.xcconfig)$' <<<"$files" \
+  | grep -vE '(^|/)\.env\.example$')
+[ -z "$blocked" ] || error "refusing to commit secret files: $blocked"
+
+mode=$(git ls-files --stage -- CLAUDE.md | awk '{print $1}')
+[ -z "$mode" ] || [ "$mode" = 120000 ] || error "CLAUDE.md must stay a symlink to AGENTS.md"
+
+if git diff --cached -U0 --diff-filter=ACMR | grep -E '^\+[^+]' | grep -qE "$secret_patterns"; then
+  error "staged lines look like real secret values; use the placeholder 'temp'"
+fi
+
+scripts/check-readmes.sh || fail=1
+exit $fail

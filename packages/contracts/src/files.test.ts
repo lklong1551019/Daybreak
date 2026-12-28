@@ -1,0 +1,48 @@
+import { readFileSync } from 'node:fs'
+import { defaultSettings } from '@daybreak/domain'
+import { describe, expect, test } from 'vitest'
+import {
+  decodeEdition,
+  decodeJobState,
+  decodeSources,
+  decodeTaste,
+  encodeEdition,
+  encodeJobState,
+  encodeSources,
+  encodeTaste,
+  UnreadableFileError,
+} from './files.ts'
+
+const fixture = readFileSync(new URL('../fixtures/edition.json', import.meta.url), 'utf8')
+
+describe('edition file', () => {
+  test('the shared fixture survives a round trip', () => {
+    const edition = decodeEdition(fixture)
+    expect(edition.createdAt).toEqual(new Date('2026-12-27T23:03:00Z'))
+    expect(JSON.parse(encodeEdition(edition))).toEqual(JSON.parse(fixture))
+  })
+
+  test('refuses a newer version and a link that is not a web address', () => {
+    const file = JSON.parse(fixture)
+    expect(() => decodeEdition(JSON.stringify({ ...file, version: 2 }))).toThrow(
+      UnreadableFileError,
+    )
+    file.items[0].url = 'javascript:alert(1)'
+    expect(() => decodeEdition(JSON.stringify(file))).toThrow('items.0.url')
+  })
+})
+
+test('settings and job state survive a round trip', () => {
+  expect(decodeSources(encodeSources(defaultSettings.sources))).toEqual(defaultSettings.sources)
+  expect(decodeTaste(encodeTaste(defaultSettings.taste))).toEqual(defaultSettings.taste)
+  expect(decodeJobState(encodeJobState({ digestDay: '2026-12-28' }))).toEqual({
+    digestDay: '2026-12-28',
+  })
+  expect(decodeJobState(encodeJobState({}))).toEqual({})
+})
+
+test('an error names the field but never quotes the value', () => {
+  const bad = JSON.stringify({ version: 1, digestDay: 'private words' })
+  expect(() => decodeJobState(bad)).toThrow(/^job-state is unreadable: digestDay \(custom\)$/)
+  expect(() => decodeJobState('{')).toThrow('not JSON')
+})

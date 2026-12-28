@@ -1,0 +1,26 @@
+/** Lower case, one Unicode form, single spaces: two spellings of the same words compare equal. */
+export function normalize(text: string): string {
+  return text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+}
+
+/** The words of a text, without punctuation. */
+export function words(text: string): string[] {
+  return normalize(text).match(/[\p{L}\p{N}]+/gu) ?? []
+}
+
+/** Whole words only: "AI" is in "AI mới" but not in "tai nạn". */
+export function mentions(text: string, phrase: string): boolean {
+  const wanted = words(phrase)
+  if (wanted.length === 0) return false
+  return ` ${words(text).join(' ')} `.includes(` ${wanted.join(' ')} `)
+}
+
+/** Cuts at a word boundary and marks the cut. The result is never longer than `limit`. */
+export function shorten(text: string, limit: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= limit) return clean
+  const room = clean.slice(0, limit - 3)
+  const lastSpace = room.lastIndexOf(' ')
+  const cut = lastSpace > 0 ? room.slice(0, lastSpace) : room.replace(/[\uD800-\uDBFF]$/, '')
+  return `${cut.replace(/[\s.,;:]+$/, '')}...`
+}

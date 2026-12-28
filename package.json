@@ -1,0 +1,41 @@
+{
+  "name": "daybreak",
+  "private": true,
+  "type": "module",
+  "description": "A personal morning newspaper: gathers yesterday's news, keeps it in Google Drive for 7 days, sends a digest over Zalo.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/domain",
+    "packages/application",
+    "packages/contracts",
+    "packages/adapters/*",
+    "apps/job"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:coverage",
+    "morning": "node --env-file-if-exists=.env.local apps/job/src/main.ts",
+    "morning:dry-run": "node --env-file-if-exists=.env.local apps/job/src/main.ts --dry-run",
+    "probe": "node --env-file-if-exists=.env.local apps/job/src/probe.ts",
+    "google:login": "node --env-file-if-exists=.env.local apps/job/src/googleLogin.ts",
+    "zalo:chat-id": "node --env-file-if-exists=.env.local apps/job/src/zaloChatId.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.0.5",
+    "eslint": "^10.14.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.0.5"
+  }
+}

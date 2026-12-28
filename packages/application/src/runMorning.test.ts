@@ -1,0 +1,102 @@
+import { type Article, type Day } from '@daybreak/domain'
+import { describe, expect, test } from 'vitest'
+import { NoNewsError, runMorning } from './runMorning.ts'
+import {
+  FakeFeedReader,
+  FakeMessenger,
+  fixedSettings,
+  MemoryEditions,
+  MemoryLog,
+  MemoryState,
+} from './testing/fakes.ts'
+
+const today = '2026-12-28'
+const sixAm = new Date('2026-12-27T23:03:00Z')
+
+const article = (n: number, overrides: Partial<Article> = {}): Article => ({
+  id: `https://vnexpress.net/${n}`,
+  url: `https://vnexpress.net/${n}.html`,
+  title: `Quốc hội bàn việc số ${n}`,
+  description: `Nội dung ${n}.`,
+  sourceId: 'vnexpress',
+  sourceName: 'VnExpress',
+  topic: 'politics',
+  publishedAt: new Date('2026-12-27T03:00:00Z'),
+  ...overrides,
+})
+
+function morning(
+  options: { articles?: Article[]; days?: Day[]; digestDay?: Day; problems?: string[] } = {},
+) {
+  const ports = {
+    clock: { now: () => sixAm },
+    readers: [
+      new FakeFeedReader('rss', options.articles ?? [article(1), article(2)], options.problems),
+    ],
+    settings: fixedSettings(),
+    editions: new MemoryEditions(options.days),
+    state: new MemoryState(options.digestDay === undefined ? {} : { digestDay: options.digestDay }),
+    messenger: new FakeMessenger(),
+    log: new MemoryLog(),
+  }
+  return ports
+}
+
+describe('runMorning', () => {
+  test("saves today's edition of yesterday's news and sends it", async () => {
+    const ports = morning()
+    await runMorning(ports, 'https://paper.example.dev')
+    expect(ports.editions.saved.get(today)).toMatchObject({ day: today, newsDay: '2026-12-27' })
+    expect(ports.messenger.sent).toHaveLength(1)
+    expect(ports.messenger.sent[0]).toContain('https://vnexpress.net/1.html')
+    expect(ports.messenger.sent[0]).toContain('https://paper.example.dev')
+    expect(ports.state.current).toEqual({ digestDay: today })
+  })
+
+  test('leaves out news from other days and repeats across sections', async () => {
+    const old = article(3, { publishedAt: new Date('2026-12-26T03:00:00Z') })
+    const ports = morning({ articles: [article(1), article(1, { topic: 'world' }), old] })
+    await runMorning(ports)
+    expect(ports.editions.saved.get(today)!.items.map(({ id }) => id)).toEqual([
+      'https://vnexpress.net/1',
+    ])
+  })
+
+  test('the 7 am run sends nothing again, but still cleans up', async () => {
+    const ports = morning({ digestDay: today, days: ['2026-12-20', today] })
+    await runMorning(ports)
+    expect(ports.messenger.sent).toEqual([])
+    expect([...ports.editions.saved.keys()]).toEqual([today])
+  })
+
+  test('keeps seven days of editions', async () => {
+    const ports = morning({ days: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-27'] })
+    await runMorning(ports)
+    expect([...ports.editions.saved.keys()]).toEqual(['2026-12-22', '2026-12-27', today])
+  })
+
+  test('one broken source is logged and the rest goes out', async () => {
+    const ports = morning({ problems: ['Thanh Niên / Thời sự: HTTP 503'] })
+    await runMorning(ports)
+    expect(ports.log.lines).toContain('warn: Thanh Niên / Thời sự: HTTP 503')
+    expect(ports.log.lines.some((line) => line.includes('no reader for hacker-news'))).toBe(true)
+    expect(ports.messenger.sent).toHaveLength(1)
+  })
+
+  test('with no news it fails and marks nothing, so 7 am tries again', async () => {
+    const ports = morning({ articles: [] })
+    await expect(runMorning(ports)).rejects.toThrow(NoNewsError)
+    expect(ports.state.current).toEqual({})
+    expect(ports.editions.saved.size).toBe(0)
+  })
+
+  test('a failed send keeps the edition and leaves the digest for 7 am', async () => {
+    const ports = {
+      ...morning(),
+      messenger: { messageLimit: 2000, send: () => Promise.reject(new Error('offline')) },
+    }
+    await expect(runMorning(ports)).rejects.toThrow('offline')
+    expect(ports.editions.saved.has(today)).toBe(true)
+    expect(ports.state.current).toEqual({})
+  })
+})

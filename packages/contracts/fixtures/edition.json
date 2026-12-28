@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "day": "2026-12-28",
+  "newsDay": "2026-12-27",
+  "createdAt": "2026-12-27T23:03:00.000Z",
+  "items": [
+    {
+      "id": "https://example.com/quoc-hoi",
+      "title": "Quốc hội bàn dự án luật",
+      "summary": "Tóm tắt ngắn.",
+      "url": "https://example.com/quoc-hoi.html",
+      "sourceName": "VnExpress",
+      "topic": "politics",
+      "reason": "Có nhắc tới Quốc hội",
+      "publishedAt": "2026-12-27T03:00:00.000Z",
+      "imageUrl": "https://example.com/anh.jpg",
+      "alsoIn": [{ "sourceName": "Thanh Niên", "url": "https://example.org/quoc-hoi" }]
+    },
+    {
+      "id": "https://example.com/kotlin",
+      "title": "Kotlin release",
+      "summary": "",
+      "url": "https://example.com/kotlin",
+      "sourceName": "Hacker News",
+      "topic": "tech",
+      "reason": "Thuộc chủ đề bạn theo dõi",
+      "publishedAt": "2026-12-27T15:02:38.000Z",
+      "alsoIn": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+dist/
+coverage/
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+client_secret*.json
+
+# Agent local state
+HANDOFF.md
+.claude/settings.local.json
