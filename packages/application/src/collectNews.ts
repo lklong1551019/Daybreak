@@ -10,6 +10,7 @@ import {
   type Story,
   uniqueArticles,
   withoutHidden,
+  withoutLabels,
 } from '@daybreak/domain'
 import type { FeedReader, FeedResult } from './ports.ts'
 
@@ -35,7 +36,9 @@ export async function collectNews(
       return reader.read(source, window)
     }),
   )
-  const all: Article[] = results.flatMap(({ articles }) => articles)
+  const all: Article[] = results
+    .flatMap(({ articles }) => articles)
+    .map((article) => ({ ...article, title: withoutLabels(article.title) }))
   const ofTheDay = publishedOn(uniqueArticles(all), newsDay)
   return {
     stories: groupStories(withoutHidden(ofTheDay, settings.taste)),

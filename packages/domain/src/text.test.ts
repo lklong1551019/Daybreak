@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { mentions, normalize, shorten } from './text.ts'
+import { mentions, normalize, shorten, withoutLabels } from './text.ts'
 
 test('normalize makes composed and decomposed Vietnamese equal', () => {
   expect(normalize('Quốc  Hội'.normalize('NFD'))).toBe('quốc hội')
@@ -14,6 +14,22 @@ describe('mentions', () => {
     expect(mentions('Vụ tai nạn sáng nay', 'AI')).toBe(false)
   })
   test('an empty phrase matches nothing', () => expect(mentions('gì đó', ' ')).toBe(false))
+})
+
+describe('withoutLabels', () => {
+  test.each([
+    ['You should change these settings [Video]', 'You should change these settings'],
+    ['Contacts tab is back [Gallery] [U]', 'Contacts tab is back'],
+    ['December updates [U: Transitive Pairing]', 'December updates'],
+    ['Gemini makes odd sounds (Updated)', 'Gemini makes odd sounds'],
+  ])('%s', (title, expected) => expect(withoutLabels(title)).toBe(expected))
+
+  test.each([
+    'X has media issues (Update: Working again)',
+    'Pixel 11 (2026) review',
+    'Why [redacted] matters',
+    '[Video]',
+  ])('keeps %s', (title) => expect(withoutLabels(title)).toBe(title))
 })
 
 describe('shorten', () => {

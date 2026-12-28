@@ -62,6 +62,13 @@ describe('runMorning', () => {
     ])
   })
 
+  test('saves and sends titles without labels', async () => {
+    const ports = morning({ articles: [article(1, { title: 'Pixel 11 review [Video]' })] })
+    await runMorning(ports)
+    expect(ports.editions.saved.get(today)!.items[0]!.title).toBe('Pixel 11 review')
+    expect(ports.messenger.sent[0]).not.toContain('[Video]')
+  })
+
   test('the 7 am run sends nothing again, but still cleans up', async () => {
     const ports = morning({ digestDay: today, days: ['2026-12-20', today] })
     await runMorning(ports)

@@ -15,6 +15,13 @@ export function mentions(text: string, phrase: string): boolean {
   return ` ${words(text).join(' ')} `.includes(` ${wanted.join(' ')} `)
 }
 
+const endLabels = /(?:\s+(?:\[[^[\]]*\]|\((?:updated?|video|gallery|pdf)\)))+$/i
+
+/** Drops labels papers put after a title, such as "[Video]". "(Update: it's live)" is news and stays. */
+export function withoutLabels(title: string): string {
+  return title.replace(endLabels, '')
+}
+
 /** Cuts at a word boundary and marks the cut. The result is never longer than `limit`. */
 export function shorten(text: string, limit: number): string {
   const clean = text.replace(/\s+/g, ' ').trim()
