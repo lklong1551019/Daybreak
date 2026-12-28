@@ -15,7 +15,8 @@ export function mentions(text: string, phrase: string): boolean {
   return ` ${words(text).join(' ')} `.includes(` ${wanted.join(' ')} `)
 }
 
-const endLabels = /(?:\s+(?:\[[^[\]]*\]|\((?:updated?|video|gallery|pdf)\)))+$/i
+/** At most three, so that a hostile title cannot make the search slow. */
+const endLabels = /(?:\s(?:\[[^[\]]*\]|\((?:updated?|video|gallery|pdf)\))){1,3}$/i
 
 /** Drops labels papers put after a title, such as "[Video]". "(Update: it's live)" is news and stays. */
 export function withoutLabels(title: string): string {

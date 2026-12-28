@@ -25,8 +25,9 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 
 ## The morning run
 
-1. `collectNews`: read every enabled section, keep yesterday's articles (Vietnam time), drop hidden
-   topics and keywords, group one story told by several papers.
+1. `collectNews`: read every enabled section, keep yesterday's articles (Vietnam time), drop
+   labels such as "[Video]" from titles, drop hidden topics and keywords, group one story told by
+   several papers.
 2. `buildEdition`: score by topic weight, likes, and coverage. Keep 12, at most 4 per topic.
 3. Save the edition, then `sendDigest`: the top 5, each with its link.
 4. Save the job state, then `purgeOldData`.
@@ -53,6 +54,12 @@ The job and the apps never write the same file, so there is nothing to merge.
 
 A shell so far: icon, empty main window, update window. See [apps/mac](../apps/mac/README.md) and
 [RELEASE.md](RELEASE.md).
+
+## The public site
+
+[site](../site/README.md) holds the home page and the privacy policy that Google asks for. The Pages
+workflow publishes it at `https://lklong1551019.github.io/Daybreak/`. The web app will join it under
+`/app/`.
 
 ## Pictures
 

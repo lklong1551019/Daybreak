@@ -61,7 +61,7 @@ chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai 
 | LLM | Claude Code CLI, chế độ `-p`, khóa phiên bản | Chạy không có tool nào, output theo JSON Schema |
 | Lưu trữ | Google Drive, scope `drive.file` | App chỉ thấy file do chính nó tạo |
 | Chạy theo lịch | GitHub Actions, `timezone: Asia/Ho_Chi_Minh` | Ước tính vài trăm phút/tháng, gói Free có khoảng 2000 |
-| Đăng web | GitHub Pages | Miễn phí với repo public, giống Tenure |
+| Đăng web | GitHub Pages | Miễn phí với repo public, giống Tenure. Trang giới thiệu và privacy đã có trong `site/`, web app sẽ ở `/app/` |
 
 **Repo public:** ai cũng xem được code, docs và log của GitHub Actions. Token nằm trong Actions Secrets, còn tin và gu
 nằm trong Drive của bạn. Trang web mở được bằng link, nhưng người lạ chỉ thấy màn đăng nhập. Log có ghi tên nguồn tin
@@ -237,5 +237,5 @@ Mình không xem hay nhập token của bạn.
 1. GitHub: tạo repo public.
 2. Claude: chạy `claude setup-token`, dán vào Actions Secrets, tắt usage credits.
 3. Zalo: tạo bot riêng, nhắn cho bot một tin, dán bot token vào Actions Secrets.
-4. Google Cloud: project mới, bật Drive API, scope `drive.file`, client Desktop và Web, publish app.
-   Làm theo `Tenure/docs/GOOGLE-SETUP.md`.
+4. Google Cloud: project mới, bật Drive API, scope `drive.file`, client Desktop, publish app.
+   Làm theo [SETUP.md](SETUP.md). Client Web tạo ở phase 3.

@@ -32,6 +32,12 @@ describe('withoutLabels', () => {
   ])('keeps %s', (title) => expect(withoutLabels(title)).toBe(title))
 })
 
+test('withoutLabels stays fast on a title made of labels', () => {
+  const start = performance.now()
+  withoutLabels(`${' [a]'.repeat(20_000)}x`)
+  expect(performance.now() - start).toBeLessThan(200)
+})
+
 describe('shorten', () => {
   test('leaves a short text alone', () => expect(shorten(' một  hai ', 20)).toBe('một hai'))
   test('cuts at a word and stays within the limit', () => {

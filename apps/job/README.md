@@ -11,3 +11,5 @@ The morning job and its helper commands. The only place that knows every adapter
 | `npm run zalo:chat-id`                     | Saves the chat id to `.env.local`                        |
 
 **Must not**: hold rules. A decision about news belongs in `domain`.
+
+**Tests**: configuration, and the sign-in hand-back against a real local server.

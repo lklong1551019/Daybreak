@@ -55,7 +55,7 @@ older build would misread needs a new `version`.
 | `packages/adapters/*`  | One module per outside service                           |
 | `apps/job`             | Morning job, probes, sign-in helpers                     |
 | `apps/mac`             | macOS app: icon, update window; reading comes later      |
-| `.github/workflows`    | CI, morning schedule, probes                             |
+| `.github/workflows`    | CI, morning schedule, probes, Pages                      |
 | `site/`                | Home page and privacy policy, on GitHub Pages            |
 | `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
 | `releases.json`        | Release notes the macOS app reads from GitHub            |
@@ -114,7 +114,8 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
    the real shapes; add one when a paper changes.
 2. **VnExpress "tin mới nhất" is empty and Thanh Niên's home feed spans five hours.** Use section
    feeds, which reach back past yesterday.
-3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it.
+3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it, as
+   in [docs/SETUP.md](docs/SETUP.md), then sign in again.
 4. **CI does not build the Mac app.** `scripts/verify.sh` builds it here.
 5. **GitHub stops the schedule after 60 days without activity** on a public repository. Turn it back
    on under Actions > Morning.

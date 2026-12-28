@@ -1,7 +1,6 @@
 import {
   activeSources,
   addDays,
-  type Article,
   type Day,
   groupStories,
   publishedOn,
@@ -36,10 +35,11 @@ export async function collectNews(
       return reader.read(source, window)
     }),
   )
-  const all: Article[] = results
-    .flatMap(({ articles }) => articles)
-    .map((article) => ({ ...article, title: withoutLabels(article.title) }))
-  const ofTheDay = publishedOn(uniqueArticles(all), newsDay)
+  const all = uniqueArticles(results.flatMap(({ articles }) => articles))
+  const ofTheDay = publishedOn(all, newsDay).map((article) => ({
+    ...article,
+    title: withoutLabels(article.title),
+  }))
   return {
     stories: groupStories(withoutHidden(ofTheDay, settings.taste)),
     articleCount: ofTheDay.length,

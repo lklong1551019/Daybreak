@@ -1,7 +1,9 @@
 import { MessageRefusedError, type Messenger } from '@daybreak/application'
 
 const host = 'https://bot-api.zaloplatforms.com'
-const timeoutMillis = 15_000
+/** How long Zalo holds `getUpdates` open while nobody has written. */
+const waitSeconds = 30
+const timeoutMillis = 45_000
 /** What Zalo answers when a text holds words it will not carry. */
 const refusedCode = 423
 
@@ -44,9 +46,6 @@ export class ZaloMessenger implements Messenger {
   }
 }
 
-/** How long Zalo holds a request open while nobody has written. */
-const waitSeconds = 30
-
 /** Waits for someone to write to the bot; undefined when nobody does. */
 export async function findChatId(
   botToken: string,
@@ -73,7 +72,7 @@ async function call(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(method === 'getUpdates' ? 2 * waitSeconds * 1000 : timeoutMillis),
+      signal: AbortSignal.timeout(timeoutMillis),
     })
     reply = (await response.json().catch(() => ({}))) as Reply
   } catch {
