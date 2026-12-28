@@ -28,7 +28,7 @@ describe('composeDigest', () => {
     expect(others).toEqual([])
     expect(message).toBe(
       [
-        'Tin hôm qua, 27/12\n5 tin đáng đọc nhất trong 9 tin được chọn.',
+        'Tin hôm qua, 27/12',
         ...[1, 2, 3, 4, 5].map((i) => `${i}. Tin ${i}\nMột mô tả.\nhttps://example.com/${i}`),
         'Đọc đủ số báo:\nhttps://paper.example.dev',
       ].join('\n\n'),

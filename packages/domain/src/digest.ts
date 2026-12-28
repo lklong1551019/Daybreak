@@ -20,7 +20,7 @@ const summaryLimit = 140
 /** The digest as plain-text messages. An item is never split, so no link is ever cut. */
 export function composeDigest(edition: Edition, options: DigestOptions): string[] {
   const top = edition.items.slice(0, digestItemCount)
-  const blocks = [heading(edition, top.length, options.style)]
+  const blocks = [heading(edition, options.style)]
   if (options.style !== 'link') {
     top.forEach((item, index) => blocks.push(itemBlock(item, index + 1, options)))
   }
@@ -28,10 +28,9 @@ export function composeDigest(edition: Edition, options: DigestOptions): string[
   return pack(blocks, options.messageLimit)
 }
 
-function heading(edition: Edition, shown: number, style: DigestStyle): string {
+function heading(edition: Edition, style: DigestStyle): string {
   const title = `Tin hôm qua, ${shortDay(edition.newsDay)}`
-  if (style === 'link') return `${title}\nSố báo hôm nay đã sẵn sàng.`
-  return `${title}\n${shown} tin đáng đọc nhất trong ${edition.items.length} tin được chọn.`
+  return style === 'link' ? `${title}\nSố báo hôm nay đã sẵn sàng.` : title
 }
 
 function itemBlock(item: EditionItem, position: number, options: DigestOptions): string {
