@@ -1,15 +1,19 @@
 import type { EditionStore, SettingsStore } from '@daybreak/application'
 import {
   decodeEdition,
+  decodeInbox,
   decodeJobState,
   decodeReading,
   decodeSources,
+  decodeSuggestions,
   decodeTaste,
   decodeUsage,
   encodeEdition,
+  encodeInbox,
   encodeJobState,
   encodeReading,
   encodeSources,
+  encodeSuggestions,
   encodeTaste,
   encodeUsage,
   UnreadableFileError,
@@ -114,6 +118,12 @@ export const jobFiles = (drive: DriveClient) => ({
     encode: encodeUsage,
     initial: [],
   }),
+  suggestions: new DriveFileStore(drive, {
+    role: 'suggestions',
+    decode: decodeSuggestions,
+    encode: encodeSuggestions,
+    initial: [],
+  }),
 })
 
 /** Written by the apps, read by the job. */
@@ -134,6 +144,12 @@ export const readerFiles = (drive: DriveClient) => ({
     role: 'reading',
     decode: decodeReading,
     encode: encodeReading,
+    initial: [],
+  }),
+  inbox: new DriveFileStore(drive, {
+    role: 'inbox',
+    decode: decodeInbox,
+    encode: encodeInbox,
     initial: [],
   }),
 })

@@ -1,6 +1,7 @@
 import { addDays, type Day, dayOf, type Edition } from '@daybreak/domain'
 import { buildEdition } from './buildEdition.ts'
 import { collectNews } from './collectNews.ts'
+import { learnTaste } from './learnTaste.ts'
 import { MeteredModel } from './meteredModel.ts'
 import type {
   ArticleReader,
@@ -9,9 +10,11 @@ import type {
   FeedReader,
   JobStateStore,
   LanguageModel,
+  LinkInbox,
   Log,
   Messenger,
   SettingsStore,
+  SuggestionStore,
   UsageLog,
 } from './ports.ts'
 import { purgeOldData } from './purgeOldData.ts'
@@ -27,6 +30,8 @@ export interface MorningPorts {
   readonly settings: SettingsStore
   readonly editions: EditionStore
   readonly state: JobStateStore
+  readonly inbox: LinkInbox
+  readonly suggestions: SuggestionStore
   readonly messenger: Messenger
   readonly log: Log
 }
@@ -42,15 +47,27 @@ export class NoNewsError extends Error {
 /** The morning job. Once a day's digest is out, a second run only cleans up. */
 export async function runMorning(ports: MorningPorts, webUrl?: string): Promise<void> {
   const today = dayOf(ports.clock.now())
+  const { clock, usage, log } = ports
+  const model = ports.model && new MeteredModel(ports.model, usage, clock)
   const { digestDay } = await ports.state.load()
-  if (digestDay === today) ports.log.info(`digest for ${today} already sent`)
-  else await publish(ports, today, webUrl)
+  if (digestDay === today) log.info(`digest for ${today} already sent`)
+  else await publish({ ...ports, model }, today, webUrl)
+
+  // After the digest: the paper matters more, and a failure here waits for the next run.
+  if (model) {
+    await learnTaste({ ...ports, model }).catch((error: unknown) =>
+      log.warn(`learning from links: ${error instanceof Error ? error.message : 'unknown error'}`),
+    )
+  }
 
   const purged = await purgeOldData(ports.editions, today)
-  ports.log.info(`deleted ${purged.length} old day(s)`)
+  log.info(`deleted ${purged.length} old day(s)`)
 }
 
-async function publish(ports: MorningPorts, today: Day, webUrl?: string): Promise<void> {
+/** The same ports, with the model behind its daily limit. */
+type PublishPorts = Omit<MorningPorts, 'model'> & { readonly model?: MeteredModel | undefined }
+
+async function publish(ports: PublishPorts, today: Day, webUrl?: string): Promise<void> {
   const { editions, state, messenger, log } = ports
   // Saved but not sent: an earlier run failed at the last step. Do not pay for the edition twice.
   const edition = (await editions.load(today)) ?? (await printEdition(ports, today))
@@ -61,8 +78,8 @@ async function publish(ports: MorningPorts, today: Day, webUrl?: string): Promis
   log.info(`digest sent (${style})`)
 }
 
-async function printEdition(ports: MorningPorts, today: Day): Promise<Edition> {
-  const { clock, readers, articles, usage, editions, state, log } = ports
+async function printEdition(ports: PublishPorts, today: Day): Promise<Edition> {
+  const { clock, readers, articles, model, editions, state, log } = ports
   const settings = await ports.settings.load()
   const newsDay = addDays(today, -1)
   const startedAt = clock.now()
@@ -72,7 +89,6 @@ async function printEdition(ports: MorningPorts, today: Day): Promise<Edition> {
   log.info(`${news.articleCount} articles from ${newsDay}, ${news.stories.length} stories kept`)
   if (news.stories.length === 0) throw new NoNewsError()
 
-  const model = ports.model && new MeteredModel(ports.model, usage, clock)
   const days = { day: today, newsDay }
   const edition = await buildEdition(news.stories, settings.taste, days, {
     clock,

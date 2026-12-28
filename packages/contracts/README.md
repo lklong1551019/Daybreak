@@ -2,7 +2,7 @@
 
 The JSON files in Google Drive, checked on the way in.
 
-**Owns**: the format and `version` of `edition`, `sources`, `taste`, `reading`, `usage`, and
+**Owns**: the format and `version` of `edition`, `sources`, `taste`, `reading`, `inbox`, `suggestions`, `usage`, and
 `job-state`. `fixtures/`
 holds examples that every app must read the same way.
 

@@ -8,7 +8,9 @@ import {
   type ReadingChange,
   type ReadingMark,
   type Source,
+  type Suggestion,
   type Taste,
+  type TasteLink,
   type UsageRecord,
 } from '@daybreak/domain'
 import type { Change, Library } from './library.ts'
@@ -31,6 +33,9 @@ export interface PaperView {
   readonly sources: readonly Source[]
   readonly taste: Taste
   readonly reading: readonly ReadingMark[]
+  readonly inbox: readonly TasteLink[]
+  /** What the job made of the links in the inbox. */
+  readonly suggestions: readonly Suggestion[]
 }
 
 const staleMillis = 10 * 60_000
@@ -43,6 +48,7 @@ export class Paper extends Observable<PaperView> {
   private readonly sources: SyncedValue<readonly Source[]>
   private readonly taste: SyncedValue<Taste>
   private readonly reading: SyncedValue<readonly ReadingMark[]>
+  private readonly inbox: SyncedValue<readonly TasteLink[]>
   private loadedAt = 0
 
   constructor(
@@ -61,6 +67,8 @@ export class Paper extends Observable<PaperView> {
       usage: [],
       ...defaultSettings,
       reading: [],
+      inbox: [],
+      suggestions: [],
     })
     this.library = library
     this.problemOf = problemOf
@@ -69,6 +77,7 @@ export class Paper extends Observable<PaperView> {
     this.sources = new SyncedValue(library.sources, defaultSettings.sources, refresh)
     this.taste = new SyncedValue(library.taste, defaultSettings.taste, refresh)
     this.reading = new SyncedValue<readonly ReadingMark[]>(library.reading, [], refresh)
+    this.inbox = new SyncedValue<readonly TasteLink[]>(library.inbox, [], refresh)
   }
 
   async load(): Promise<void> {
@@ -76,14 +85,15 @@ export class Paper extends Observable<PaperView> {
     const before = this.get().status
     this.show({ status: 'loading', problem: undefined })
     try {
-      const [{ editions, unreadable }, state, usage] = await Promise.all([
+      const [{ editions, unreadable }, state, usage, suggestions] = await Promise.all([
         this.library.editions.loadAll(),
         this.library.state.load(),
         this.library.usage.load(),
+        this.library.suggestions.load(),
         ...this.synced.map((value) => value.load()),
       ])
       this.loadedAt = this.now().getTime()
-      this.show({ status: 'ready', editions, unreadable, state, usage })
+      this.show({ status: 'ready', editions, unreadable, state, usage, suggestions })
       if (this.get().hasUnsaved) await this.save()
     } catch (error) {
       this.show({ status: before, problem: this.problemOf(error) })
@@ -108,13 +118,17 @@ export class Paper extends Observable<PaperView> {
     return this.edit(this.taste, change)
   }
 
+  changeInbox(change: Change<readonly TasteLink[]>): Promise<void> {
+    return this.edit(this.inbox, change)
+  }
+
   /** Tries again to save what an earlier attempt could not. */
   save(): Promise<void> {
     return this.report(Promise.all(this.synced.map((value) => value.save())))
   }
 
   private get synced() {
-    return [this.sources, this.taste, this.reading]
+    return [this.sources, this.taste, this.reading, this.inbox]
   }
 
   private edit<Value>(synced: SyncedValue<Value>, change: Change<Value>): Promise<void> {
@@ -139,6 +153,7 @@ export class Paper extends Observable<PaperView> {
       sources: this.sources.value,
       taste: this.taste.value,
       reading: this.reading.value,
+      inbox: this.inbox.value,
     })
   }
 }

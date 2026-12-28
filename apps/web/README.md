@@ -1,6 +1,6 @@
 # web
 
-The paper in the browser: today, the last seven days, read later, sources, and tokens. Static files on
+The paper in the browser: today, the last seven days, read later, taste, sources, and tokens. Static files on
 GitHub Pages at `/Daybreak/app/`; there is no server.
 
 | Path             | Role                                                             |
@@ -11,7 +11,7 @@ GitHub Pages at `/Daybreak/app/`; there is no server.
 | `src/components` | Stories, pictures, the token chart, wording                      |
 | `src/theme.css`  | Every color and font                                             |
 
-**Owns**: showing the edition, and the reader's changes: read, read later, sources, hidden keywords. A
+**Owns**: showing the edition, and the reader's changes: read, read later, taste, links to learn from, sources. A
 change shows at once, is applied to the newest file in Drive, and waits when that fails.
 
 **Must not**: rank, sum up, or reorder news: the job has done that. Keep anything in the browser: the

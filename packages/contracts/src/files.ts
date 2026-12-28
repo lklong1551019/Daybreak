@@ -5,9 +5,12 @@ import {
   type RunReport,
   type Settings,
   type Source,
+  type Suggestion,
   type Taste,
+  type TasteLink,
   topics,
   type UsageRecord,
+  wants,
 } from '@daybreak/domain'
 import { z } from 'zod'
 
@@ -67,6 +70,7 @@ const tasteFile = z.object({
   version,
   topics: z.record(topic, weight),
   likes: z.array(z.string()),
+  dislikes: z.array(z.string()).default([]),
   hiddenKeywords: z.array(z.string()),
 })
 
@@ -102,6 +106,18 @@ const readingFile = z.object({
   marks: z.array(z.object({ day, id: z.string(), read: z.boolean(), later: z.boolean() })),
 })
 
+const want = z.enum(wants)
+const inboxFile = z.object({
+  version,
+  links: z.array(z.object({ url: webAddress, want, title: z.exactOptional(z.string()) })),
+})
+const suggestionsFile = z.object({
+  version,
+  suggestions: z.array(
+    z.object({ url: webAddress, want, title: z.string(), phrases: z.array(z.string()) }),
+  ),
+})
+
 /** The file exists but is not what this build expects. Names the field, never its value. */
 export class UnreadableFileError extends Error {
   constructor(file: string, detail: string) {
@@ -133,6 +149,8 @@ const readTaste = decoder('taste', tasteFile)
 const readJobState = decoder('job-state', jobStateFile)
 const readUsage = decoder('usage', usageFile)
 const readReading = decoder('reading', readingFile)
+const readInbox = decoder('inbox', inboxFile)
+const readSuggestions = decoder('suggestions', suggestionsFile)
 
 export function decodeEdition(text: string): Edition {
   const { version: _, ...edition } = readEdition(text)
@@ -166,3 +184,11 @@ export const encodeUsage = (records: readonly UsageRecord[]): string => encode({
 
 export const decodeReading = (text: string): readonly ReadingMark[] => readReading(text).marks
 export const encodeReading = (marks: readonly ReadingMark[]): string => encode({ marks })
+
+export const decodeInbox = (text: string): readonly TasteLink[] => readInbox(text).links
+export const encodeInbox = (links: readonly TasteLink[]): string => encode({ links })
+
+export const decodeSuggestions = (text: string): readonly Suggestion[] =>
+  readSuggestions(text).suggestions
+export const encodeSuggestions = (suggestions: readonly Suggestion[]): string =>
+  encode({ suggestions })

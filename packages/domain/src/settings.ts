@@ -1,5 +1,4 @@
 import type { Topic } from './article.ts'
-import { normalize } from './text.ts'
 
 export interface Section {
   readonly id: string
@@ -23,6 +22,8 @@ export interface Taste {
   readonly topics: Readonly<Record<Topic, number>>
   /** Free-form interests, such as "Compose performance". */
   readonly likes: readonly string[]
+  /** Interests the reader wants less of. A hint for ranking, not a filter. */
+  readonly dislikes: readonly string[]
   /** An article with one of these in its title or description is dropped. */
   readonly hiddenKeywords: readonly string[]
 }
@@ -69,10 +70,17 @@ export function setSectionEnabled(
   )
 }
 
-/** The address of a feed the reader typed, or undefined when it cannot be one. */
-export function feedAddress(text: string): string | undefined {
+/** The web address in a text the reader typed, or undefined when there is none. */
+export function webAddress(text: string): string | undefined {
   const url = URL.parse(text.trim())
-  return url?.protocol === 'https:' && url.hostname.includes('.') ? url.href : undefined
+  const isWeb = url?.protocol === 'https:' || url?.protocol === 'http:'
+  return isWeb && url.hostname.includes('.') ? url.href : undefined
+}
+
+/** Feeds have to be secure: what they say ends up in the paper. */
+export function feedAddress(text: string): string | undefined {
+  const address = webAddress(text)
+  return address?.startsWith('https:') ? address : undefined
 }
 
 /** Adds a feed as a source of its own. One already listed is switched on instead. */
@@ -92,13 +100,3 @@ export const isAdded = (source: Source): boolean => source.id.startsWith('https:
 
 export const removeSource = (sources: readonly Source[], id: string): Source[] =>
   sources.filter((source) => source.id !== id)
-
-/** Adds a word to a list of words, once. */
-export function addWord(list: readonly string[], text: string): string[] {
-  const word = text.replace(/\s+/g, ' ').trim()
-  const isListed = list.some((listed) => normalize(listed) === normalize(word))
-  return word === '' || isListed ? [...list] : [...list, word]
-}
-
-export const removeWord = (list: readonly string[], word: string): string[] =>
-  list.filter((listed) => listed !== word)

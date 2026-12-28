@@ -5,6 +5,7 @@ import { mentions } from './text.ts'
 const pointsPerTopicWeight = 2
 const pointsPerLike = 1.5
 const countedLikes = 2
+const pointsPerDislike = 3
 const pointsWhenSeveralPapers = 1.5
 const maxScore = 10
 
@@ -14,14 +15,16 @@ export function rankByRules(stories: readonly Story[], taste: Taste): RankedStor
     const { article, alsoIn } = story
     const text = `${article.title} ${article.description}`
     const liked = taste.likes.filter((like) => mentions(text, like))
+    const disliked = taste.dislikes.filter((dislike) => mentions(text, dislike))
     const score =
       taste.topics[article.topic] * pointsPerTopicWeight +
       Math.min(liked.length, countedLikes) * pointsPerLike +
-      (alsoIn.length > 0 ? pointsWhenSeveralPapers : 0)
+      (alsoIn.length > 0 ? pointsWhenSeveralPapers : 0) -
+      Math.min(disliked.length, 1) * pointsPerDislike
     return {
       ...story,
       topic: article.topic,
-      score: Math.min(score, maxScore),
+      score: Math.min(Math.max(score, 0), maxScore),
       reason: reasonFor(liked, alsoIn.length),
     }
   })

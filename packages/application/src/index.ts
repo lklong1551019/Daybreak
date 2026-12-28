@@ -1,5 +1,6 @@
 export * from './buildEdition.ts'
 export * from './collectNews.ts'
+export * from './learnTaste.ts'
 export * from './meteredModel.ts'
 export * from './ports.ts'
 export * from './purgeOldData.ts'

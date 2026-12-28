@@ -394,6 +394,34 @@ label.chip:has(:checked) {
   cursor: pointer;
 }
 
+/* Taste */
+.suggestion {
+  gap: 12px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.suggestion .chip:has(:checked) {
+  background: var(--paper);
+}
+.address {
+  overflow-wrap: anywhere;
+}
+.level {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.level legend {
+  float: left;
+  width: 200px;
+  padding: 6px 0;
+}
+
 /* Tokens */
 .figures {
   display: grid;
@@ -559,6 +587,10 @@ summary {
   }
   .source {
     grid-template-columns: auto minmax(0, 1fr);
+  }
+  .level legend {
+    width: 100%;
+    padding: 0;
   }
   .source .status {
     grid-column: 2;

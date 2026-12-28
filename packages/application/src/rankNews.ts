@@ -63,7 +63,7 @@ the ${wantedPicks} stories most worth this reader's time, or all of them if ther
 
 Topic weights, 0 to 3: ${JSON.stringify(taste.topics)}
 Interests: ${taste.likes.join(', ')}
-
+${taste.dislikes.length > 0 ? `Wants less of: ${taste.dislikes.join(', ')}\n` : ''}
 - score: 0 to 10, half for importance, half for fit. A solid story on a topic of weight 3 beats a
   somewhat bigger one on a topic of weight 1 or 2. Score deals, rumors, listicles, opinion, and minor
   local incidents low.

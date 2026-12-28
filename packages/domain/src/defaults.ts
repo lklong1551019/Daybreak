@@ -91,6 +91,7 @@ export const defaultSettings: Settings = {
       'nghị định',
       'dự án luật',
     ],
+    dislikes: [],
     hiddenKeywords: ['showbiz', 'hoa hậu', 'tai nạn', 'va chạm', 'giết người', 'tử vong'],
   },
 }

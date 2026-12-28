@@ -3,15 +3,19 @@ import { defaultSettings } from '@daybreak/domain'
 import { describe, expect, test } from 'vitest'
 import {
   decodeEdition,
+  decodeInbox,
   decodeJobState,
   decodeReading,
   decodeSources,
+  decodeSuggestions,
   decodeTaste,
   decodeUsage,
   encodeEdition,
+  encodeInbox,
   encodeJobState,
   encodeReading,
   encodeSources,
+  encodeSuggestions,
   encodeTaste,
   encodeUsage,
   UnreadableFileError,
@@ -60,6 +64,21 @@ test('usage survives a round trip', () => {
 test('reading marks survive a round trip', () => {
   const marks = [{ day: '2026-12-28', id: 'https://example.com/a', read: true, later: false }]
   expect(decodeReading(encodeReading(marks))).toEqual(marks)
+})
+
+test('links and suggestions survive a round trip', () => {
+  const links = [
+    { url: 'https://example.com/a', want: 'more' as const },
+    { url: 'https://example.com/b', want: 'less' as const, title: 'B' },
+  ]
+  expect(decodeInbox(encodeInbox(links))).toEqual(links)
+  const suggestions = [{ ...links[0]!, title: 'A', phrases: ['Compose performance'] }]
+  expect(decodeSuggestions(encodeSuggestions(suggestions))).toEqual(suggestions)
+})
+
+test('a taste file from before dislikes still reads', () => {
+  const { dislikes: _, ...old } = JSON.parse(encodeTaste(defaultSettings.taste))
+  expect(decodeTaste(JSON.stringify(old)).dislikes).toEqual([])
 })
 
 test('an error names the field but never quotes the value', () => {

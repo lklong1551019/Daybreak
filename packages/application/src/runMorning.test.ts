@@ -1,4 +1,4 @@
-import { addFeed, type Article, type Day, defaultSettings } from '@daybreak/domain'
+import { addFeed, type Article, type Day, defaultSettings, type TasteLink } from '@daybreak/domain'
 import { describe, expect, test } from 'vitest'
 import { NoNewsError, runMorning } from './runMorning.ts'
 import {
@@ -10,6 +10,7 @@ import {
   MemoryEditions,
   MemoryLog,
   MemoryState,
+  MemorySuggestions,
   MemoryUsage,
 } from './testing/fakes.ts'
 
@@ -41,6 +42,8 @@ function morning(
     settings: fixedSettings(),
     editions: new MemoryEditions(options.days),
     state: new MemoryState(options.digestDay === undefined ? {} : { digestDay: options.digestDay }),
+    inbox: { load: async (): Promise<TasteLink[]> => [] },
+    suggestions: new MemorySuggestions(),
     messenger: new FakeMessenger(),
     log: new MemoryLog(),
   }
@@ -93,6 +96,24 @@ describe('runMorning', () => {
     expect(ports.log.lines).toContain('warn: Thanh Niên / Thời sự: HTTP 503')
     expect(ports.log.lines.some((line) => line.includes('no reader for hacker-news'))).toBe(true)
     expect(ports.messenger.sent).toHaveLength(1)
+  })
+
+  test('learns from links on every run, and a failure there costs nothing else', async () => {
+    const link: TasteLink = { url: 'https://example.com/a', want: 'more' }
+    const model = new FakeModel(() => ({ links: [] }))
+    const ports = { ...morning({ digestDay: today }), model, inbox: { load: async () => [link] } }
+    await runMorning(ports)
+    expect(ports.suggestions.saved).toHaveLength(1)
+
+    const broken = {
+      ...morning({ days: ['2026-12-20'] }),
+      model,
+      inbox: { load: () => Promise.reject(new Error('unreadable')) },
+    }
+    await runMorning(broken)
+    expect(broken.messenger.sent).toHaveLength(1)
+    expect(broken.log.lines).toContain('warn: learning from links: unreadable')
+    expect([...broken.editions.saved.keys()]).toEqual([today])
   })
 
   test('reports how each source did', async () => {

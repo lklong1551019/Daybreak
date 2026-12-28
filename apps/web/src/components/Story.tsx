@@ -1,4 +1,4 @@
-import { type Day, type EditionItem, markOf } from '@daybreak/domain'
+import { addLink, type Day, type EditionItem, markOf, removeLink } from '@daybreak/domain'
 import { usePaper } from '../model/context.ts'
 import { formatTime, topicNames } from './format.ts'
 import { Picture } from './Picture.tsx'
@@ -26,6 +26,7 @@ export function LeadStory({ day, item }: StoryProps) {
           Mở bài gốc
         </OriginalLink>
         <LaterButton day={day} item={item} className="button" />
+        <LessButton item={item} className="button" />
       </div>
     </article>
   )
@@ -66,6 +67,7 @@ function StoryText({ day, item }: StoryProps) {
       <Origin item={item} />
       <div className="actions">
         <LaterButton day={day} item={item} className="button plain" />
+        <LessButton item={item} className="button plain" />
       </div>
     </>
   )
@@ -113,6 +115,27 @@ function LaterButton({ day, item, className }: StoryProps & { className: string 
       onClick={() => setLater(!isLater)}
     >
       {isLater ? 'Đã để đọc sau' : 'Đọc sau'}
+    </button>
+  )
+}
+
+/** Leaves the story for the job to learn from, like a pasted link. */
+function LessButton({ item, className }: { item: EditionItem; className: string }) {
+  const [{ inbox }, paper] = usePaper()
+  const { url, title } = item
+  const isLess = inbox.some((link) => link.url === url && link.want === 'less')
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-pressed={isLess}
+      onClick={() =>
+        void paper.changeInbox((links) =>
+          isLess ? removeLink(links, url) : addLink(links, { url, title, want: 'less' }),
+        )
+      }
+    >
+      {isLess ? 'Sẽ bớt tin kiểu này' : 'Bớt tin kiểu này'}
     </button>
   )
 }

@@ -5,6 +5,8 @@ import type {
   RunReport,
   Settings,
   Source,
+  Suggestion,
+  TasteLink,
   TokenUsage,
   UsageRecord,
 } from '@daybreak/domain'
@@ -98,6 +100,16 @@ export interface LanguageModel {
 export interface UsageLog {
   load(): Promise<readonly UsageRecord[]>
   save(records: readonly UsageRecord[]): Promise<void>
+}
+
+/** Links the apps left to learn from. The job only reads them. */
+export interface LinkInbox {
+  load(): Promise<readonly TasteLink[]>
+}
+
+export interface SuggestionStore {
+  load(): Promise<readonly Suggestion[]>
+  save(suggestions: readonly Suggestion[]): Promise<void>
 }
 
 export interface Log {

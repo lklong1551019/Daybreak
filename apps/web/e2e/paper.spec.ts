@@ -12,7 +12,7 @@ test('every screen opens, fits the width, and breaks no security rule', async ({
     if (/Content Security Policy/i.test(message.text())) errors.push(message.text())
   })
   await page.goto('?demo')
-  for (const name of ['7 ngày qua', 'Đọc sau', 'Nguồn tin', 'Token', 'Hôm nay']) {
+  for (const name of ['7 ngày qua', 'Đọc sau', /^Gu của tôi/, 'Nguồn tin', 'Token', 'Hôm nay']) {
     await page.getByRole('navigation').getByRole('link', { name }).click()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     const overflow = await page.evaluate(

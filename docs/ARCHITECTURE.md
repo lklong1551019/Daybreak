@@ -33,7 +33,10 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 2. `buildEdition`: `rankNews` has Claude score up to 150 titles in one request. Keep 12, at most 4 per
    topic. `summarizeNews` reads those 12 articles and sums them up in Vietnamese, 6 to a request.
 3. Save the edition, then `sendDigest`: the top 5, at most 2 per paper, each with its link.
-4. Save the job state, then `purgeOldData`.
+4. Save the job state.
+5. `learnTaste`: read up to 8 links waiting in the inbox and guess what they say about the reader.
+   This runs at 7 am too, and a failure waits for the next run.
+6. `purgeOldData`.
 
 | What fails                       | What happens                                            |
 | -------------------------------- | ------------------------------------------------------- |
@@ -47,7 +50,7 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 
 `MeteredModel` stands between the use cases and the model. Before each request it checks the daily limit
 of 100,000 tokens, counting what the request is likely to need. After it, it saves the usage and checks
-the answer's shape. A normal morning takes 3 requests and about 40,000 tokens.
+the answer's shape. A normal morning takes 3 requests and about 40,000 tokens, and one more request when links wait.
 
 Claude never supplies a link: a summary holding one is dropped.
 
@@ -62,9 +65,19 @@ One folder, `Daybreak`. Files are found by hidden tags (`appProperties`), never 
 | `usage.json`                 | job        | 90 days of token counts                 |
 | `sources.json`, `taste.json` | apps       | always; defaults apply until they exist |
 | `reading.json`               | apps       | read and read later, 7 days             |
+| `inbox.json`                 | apps       | links to learn from, until answered     |
+| `suggestions.json`           | job        | what each link seems to say             |
 
 The job and the apps never write the same file. Two apps can, so an app never writes back a copy it has
 held: it reads the file, applies one change such as "mark this read", and writes the result.
+
+## Teaching taste
+
+The reader pastes a link, or presses "Bớt tin kiểu này" on a story, and the app adds it to the inbox.
+The next run writes a suggestion for it: a few short interests. Nothing changes until the reader
+confirms. Then the app adds the interests to `likes` or `dislikes` in `taste.json` and removes the link
+from the inbox, which lets the job drop the suggestion. Liked and disliked words are hints for ranking;
+only hidden topics and keywords remove news.
 
 ## The macOS app
 

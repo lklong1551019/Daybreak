@@ -6,6 +6,7 @@ export const routes = {
   today: '#/',
   week: '#/7-ngay-qua',
   later: '#/doc-sau',
+  taste: '#/gu',
   sources: '#/nguon-tin',
   usage: '#/token',
 } as const

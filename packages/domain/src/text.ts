@@ -32,3 +32,13 @@ export function shorten(text: string, limit: number): string {
   const cut = lastSpace > 0 ? room.slice(0, lastSpace) : room.replace(/[\uD800-\uDBFF]$/, '')
   return `${cut.replace(/[\s.,;:]+$/, '')}...`
 }
+
+/** Adds a word to a list of words, once. */
+export function addWord(list: readonly string[], text: string): string[] {
+  const word = text.replace(/\s+/g, ' ').trim()
+  const isListed = list.some((listed) => normalize(listed) === normalize(word))
+  return word === '' || isListed ? [...list] : [...list, word]
+}
+
+export const removeWord = (list: readonly string[], word: string): string[] =>
+  list.filter((listed) => listed !== word)

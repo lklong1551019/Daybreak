@@ -116,6 +116,53 @@ describe('sources', () => {
   })
 })
 
+describe('taste', () => {
+  test('saves the guesses the reader leaves ticked', async () => {
+    const { library } = open(routes.taste)
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Android' }))
+    click('Lưu vào gu')
+    await vi.waitFor(async () => {
+      const { likes } = await library.taste.load()
+      expect(likes).toContain('Perfetto')
+      expect(await library.inbox.load()).toHaveLength(1)
+    })
+    expect(screen.queryByText('Có vẻ bạn thích')).toBeNull()
+  })
+
+  test('takes a pasted link, and refuses what is not one', async () => {
+    const { library } = open(routes.taste)
+    const input = await screen.findByLabelText('Link bài viết')
+    fireEvent.change(input, { target: { value: 'compose' } })
+    click('Thích kiểu này')
+    expect(screen.getByText(/chưa phải là một link/)).toBeTruthy()
+    fireEvent.change(input, { target: { value: 'https://example.com/deals' } })
+    click('Bớt kiểu này')
+    expect(await screen.findByText('https://example.com/deals')).toBeTruthy()
+    await vi.waitFor(async () =>
+      expect((await library.inbox.load()).at(-1)).toEqual({
+        url: 'https://example.com/deals',
+        want: 'less',
+      }),
+    )
+  })
+
+  test('sets how much of a topic to show', async () => {
+    const { library } = open(routes.taste)
+    const politics = await screen.findByRole('group', { name: 'Chính trị trong nước' })
+    fireEvent.click(within(politics).getByRole('radio', { name: 'Ít' }))
+    await vi.waitFor(async () => expect((await library.taste.load()).topics.politics).toBe(1))
+  })
+
+  test('a story can ask for less of its kind, and take it back', async () => {
+    const { library } = open()
+    const [less] = await screen.findAllByRole('button', { name: 'Bớt tin kiểu này' })
+    const before = (await library.inbox.load()).length
+    fireEvent.click(less!)
+    fireEvent.click(await screen.findByRole('button', { name: 'Sẽ bớt tin kiểu này' }))
+    await vi.waitFor(async () => expect(await library.inbox.load()).toHaveLength(before))
+  })
+})
+
 test('the token screen reads out the day the reader points at', async () => {
   open(routes.usage)
   const bar = await screen.findByRole('button', { name: /^27\/12: input/ })

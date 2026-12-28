@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { mentions, normalize, shorten, withoutLabels } from './text.ts'
+import { addWord, mentions, normalize, removeWord, shorten, withoutLabels } from './text.ts'
 
 test('normalize makes composed and decomposed Vietnamese equal', () => {
   expect(normalize('Quốc  Hội'.normalize('NFD'))).toBe('quốc hội')
@@ -49,5 +49,14 @@ describe('shorten', () => {
     expect(shorten('a'.repeat(50), 10)).toBe('aaaaaaa...'))
   test('never leaves half an emoji', () => {
     expect(shorten('aaaaaa\u{1F600}bbbbbbbb', 10)).toBe('aaaaaa...')
+  })
+})
+
+describe('words', () => {
+  test('adds a word once, whatever its case and spaces', () => {
+    expect(addWord(['Kotlin'], '  Jetpack   Compose ')).toEqual(['Kotlin', 'Jetpack Compose'])
+    expect(addWord(['Kotlin'], 'kotlin')).toEqual(['Kotlin'])
+    expect(addWord([], '  ')).toEqual([])
+    expect(removeWord(['a', 'b'], 'a')).toEqual(['b'])
   })
 })

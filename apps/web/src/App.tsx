@@ -1,3 +1,4 @@
+import { openSuggestions } from '@daybreak/domain'
 import { useEffect, useSyncExternalStore } from 'react'
 import { PaperContext, usePaper } from './model/context.ts'
 import type { Paper, Problem } from './model/paper.ts'
@@ -7,6 +8,7 @@ import { DayScreen, TodayScreen } from './screens/EditionScreen.tsx'
 import { LaterScreen } from './screens/LaterScreen.tsx'
 import { SignInButton, SignInScreen } from './screens/SignInScreen.tsx'
 import { SourcesScreen } from './screens/SourcesScreen.tsx'
+import { TasteScreen } from './screens/TasteScreen.tsx'
 import { UsageScreen } from './screens/UsageScreen.tsx'
 import { WeekScreen } from './screens/WeekScreen.tsx'
 
@@ -14,6 +16,7 @@ const screenNames: Readonly<Record<Screen, string>> = {
   today: 'Hôm nay',
   week: '7 ngày qua',
   later: 'Đọc sau',
+  taste: 'Gu của tôi',
   sources: 'Nguồn tin',
   usage: 'Token',
 }
@@ -99,6 +102,8 @@ function PaperPage({ session, isExpired }: { session: Session; isExpired: boolea
 }
 
 function Navigation({ route, session }: { route: Route; session: Session }) {
+  const [{ inbox, suggestions }] = usePaper()
+  const guesses = openSuggestions(inbox, suggestions).length
   return (
     <nav className="nav" aria-label="Chính">
       <ul>
@@ -109,6 +114,7 @@ function Navigation({ route, session }: { route: Route; session: Session }) {
               aria-current={route.screen === screen ? 'page' : undefined}
             >
               {name}
+              {screen === 'taste' && guesses > 0 && ` (${guesses})`}
             </a>
           </li>
         ))}
@@ -130,6 +136,8 @@ function CurrentScreen({ route }: { route: Route }) {
       return <WeekScreen />
     case 'later':
       return <LaterScreen />
+    case 'taste':
+      return <TasteScreen />
     case 'sources':
       return <SourcesScreen />
     case 'usage':

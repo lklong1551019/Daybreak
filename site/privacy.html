@@ -25,9 +25,9 @@
       Only files it creates in Google Drive (scope <code>drive.file</code>, the only one it asks
       for). It creates a "Daybreak" folder holding one file of news per day, and small files
       recording when it last ran, how many AI tokens it used, which stories were read or put aside,
-      and the reader's news sources and interests. A "Daybreak (probe)" folder is used to test the
-      connection. It cannot see any other file in Drive, and does not ask for a profile or email
-      address.
+      links saved to teach it the reader's taste, and the reader's news sources and interests. A
+      "Daybreak (probe)" folder is used to test the connection. It cannot see any other file in
+      Drive, and does not ask for a profile or email address.
     </p>
 
     <h2>How the data is handled</h2>
@@ -41,8 +41,9 @@
         used to sign in. It is sent only to Google.
       </li>
       <li>
-        To pick and sum up stories, public news and the interests the reader saves in the "Daybreak"
-        folder are sent to Claude, an AI service by Anthropic. Nothing else from Drive is.
+        To pick and sum up stories, public news, the pages behind links the reader saves, and the
+        interests the reader saves in the "Daybreak" folder are sent to Claude, an AI service by
+        Anthropic. Nothing else from Drive is.
       </li>
       <li>
         The web app runs entirely in the browser and talks to Google Drive directly. Its Google

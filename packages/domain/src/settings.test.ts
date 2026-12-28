@@ -3,13 +3,12 @@ import { defaultSettings } from './defaults.ts'
 import {
   activeSources,
   addFeed,
-  addWord,
   feedAddress,
   isAdded,
   removeSource,
-  removeWord,
   setSectionEnabled,
   setSourceEnabled,
+  webAddress,
 } from './settings.ts'
 
 const { sources } = defaultSettings
@@ -25,6 +24,7 @@ describe('sources', () => {
 
   it('takes only secure web addresses as feeds', () => {
     expect(feedAddress(' https://example.com/rss ')).toBe('https://example.com/rss')
+    expect(webAddress('http://example.com/a')).toBe('http://example.com/a')
     for (const text of ['http://example.com/rss', 'example.com', 'https://localhost', 'file:///a'])
       expect(feedAddress(text)).toBeUndefined()
   })
@@ -42,14 +42,5 @@ describe('sources', () => {
     const address = 'https://vnexpress.net/rss/kinh-doanh.rss'
     const changed = addFeed(sources, address, 'other')
     expect(changed).toEqual(setSectionEnabled(sources, 'vnexpress', 'kinh-doanh', true))
-  })
-})
-
-describe('words', () => {
-  it('adds a word once, whatever its case and spaces', () => {
-    expect(addWord(['Kotlin'], '  Jetpack   Compose ')).toEqual(['Kotlin', 'Jetpack Compose'])
-    expect(addWord(['Kotlin'], 'kotlin')).toEqual(['Kotlin'])
-    expect(addWord([], '  ')).toEqual([])
-    expect(removeWord(['a', 'b'], 'a')).toEqual(['b'])
   })
 })

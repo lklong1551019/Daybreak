@@ -5,6 +5,7 @@ import {
   type Edition,
   type Settings,
   type Source,
+  type Suggestion,
   type UsageRecord,
 } from '@daybreak/domain'
 import {
@@ -17,6 +18,7 @@ import {
   MessageRefusedError,
   type Messenger,
   type ModelRequest,
+  type SuggestionStore,
   type UsageLog,
 } from '../ports.ts'
 
@@ -113,6 +115,19 @@ export class MemoryUsage implements UsageLog {
   }
   async save(records: readonly UsageRecord[]) {
     this.records = records
+  }
+}
+
+export class MemorySuggestions implements SuggestionStore {
+  saved: readonly Suggestion[]
+  constructor(suggestions: readonly Suggestion[] = []) {
+    this.saved = suggestions
+  }
+  async load() {
+    return this.saved
+  }
+  async save(suggestions: readonly Suggestion[]) {
+    this.saved = suggestions
   }
 }
 

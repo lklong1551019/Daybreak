@@ -24,6 +24,14 @@ describe('rankByRules', () => {
     expect(shared.score).toBeGreaterThan(rank({}).score)
     expect(shared.reason).toBe('Nhiều báo cùng đưa')
   })
+  test('a disliked subject costs points, never below zero', () => {
+    const article = anArticle({ topic: 'other', title: 'Pixel deals today' })
+    const stories = [{ article, alsoIn: [] }]
+    const [neutral] = rankByRules(stories, taste)
+    const [disliked] = rankByRules(stories, { ...taste, dislikes: ['deals'] })
+    expect(disliked!.score).toBeLessThan(neutral!.score)
+    expect(disliked!.score).toBe(0)
+  })
   test('the score stops at 10', () => {
     expect(rank({ topic: 'android', title: 'Android Kotlin AI' }, 2).score).toBe(10)
   })

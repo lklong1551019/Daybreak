@@ -15,6 +15,7 @@ const daysShown = 14
 const stepNames: Readonly<Record<string, string>> = {
   rank: 'Chấm điểm tiêu đề',
   summarize: 'Đọc và tóm tắt bài',
+  learn: 'Học gu từ link',
 }
 
 export function UsageScreen() {

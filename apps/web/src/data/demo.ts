@@ -162,5 +162,17 @@ export function demoLibrary(now: Date): Library {
     sources: new MemoryValue(defaultSettings.sources),
     taste: new MemoryValue(defaultSettings.taste),
     reading: new MemoryValue([]),
+    inbox: new MemoryValue([
+      { url: 'https://example.com/compose-performance', want: 'more' },
+      { url: 'https://example.com/new', want: 'more' },
+    ]),
+    suggestions: new MemoryValue([
+      {
+        url: 'https://example.com/compose-performance',
+        want: 'more',
+        title: 'Đọc trace để tìm chỗ Compose vẽ lại thừa',
+        phrases: ['Compose performance', 'Perfetto', 'Android'],
+      },
+    ]),
   }
 }

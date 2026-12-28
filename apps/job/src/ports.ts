@@ -10,6 +10,7 @@ import {
   driveSettings,
   GoogleAuth,
   jobFiles,
+  readerFiles,
 } from '@daybreak/store-drive'
 import { defaultSettings, type UsageRecord } from '@daybreak/domain'
 import { googleCredentials, hasClaude, zaloConfig } from './config.ts'
@@ -29,6 +30,7 @@ export function livePorts(env: NodeJS.ProcessEnv): MorningPorts {
     ...jobFiles(drive),
     model: hasClaude(env) ? new ClaudeCode(env) : undefined,
     settings: driveSettings(drive),
+    inbox: readerFiles(drive).inbox,
     editions: new DriveEditions(drive),
     messenger: new ZaloMessenger(zaloConfig(env)),
   }
@@ -57,6 +59,8 @@ export function dryRunPorts(env: NodeJS.ProcessEnv, withClaude: boolean): Mornin
       delete: async () => {},
     },
     state: { load: async () => ({}), save: async () => {} },
+    inbox: { load: async () => [] },
+    suggestions: { load: async () => [], save: async () => {} },
     messenger: {
       messageLimit: 2000,
       send: async (text) => console.log(`\n--- message, ${text.length} characters\n${text}\n---\n`),
