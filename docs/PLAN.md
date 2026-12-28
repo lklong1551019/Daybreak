@@ -17,7 +17,7 @@ Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 | LLM | Sonnet 5.6, effort medium, chạy bằng token gói Claude Pro của bạn |
 | Lịch | 6 giờ sáng, dự phòng 7 giờ (giờ Việt Nam) |
 | Dữ liệu | Chỉ giữ 7 ngày, cũ hơn thì xóa hẳn, không qua thùng rác |
-| Repo | Private |
+| Repo | Public (đổi từ private, 28/12/2026) |
 | Tin Zalo | Mỗi tin có link mở bài gốc |
 | Màn hình thêm | Nguồn tin; Token và chi phí (cả web và macOS) |
 
@@ -61,12 +61,11 @@ chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai 
 | LLM | Claude Code CLI, chế độ `-p`, khóa phiên bản | Chạy không có tool nào, output theo JSON Schema |
 | Lưu trữ | Google Drive, scope `drive.file` | App chỉ thấy file do chính nó tạo |
 | Chạy theo lịch | GitHub Actions, `timezone: Asia/Ho_Chi_Minh` | Ước tính vài trăm phút/tháng, gói Free có khoảng 2000 |
-| Đăng web | Cloudflare (Workers Static Assets) | Xem ngay dưới |
+| Đăng web | GitHub Pages | Miễn phí với repo public, giống Tenure |
 
-**Repo private và trang web:** repo để private được, gói Free cũng cho. Đã kiểm tra: repo Tenure đang **public**, nên
-Pages của nó miễn phí. Theo mình biết, Pages từ repo private cần gói GitHub trả phí, nên plan dùng Cloudflare
-bản miễn phí. Trang web vẫn mở được bằng link, nhưng người lạ chỉ thấy màn đăng nhập: tin và gu nằm trong
-Drive của bạn.
+**Repo public:** ai cũng xem được code, docs và log của GitHub Actions. Token nằm trong Actions Secrets, còn tin và gu
+nằm trong Drive của bạn. Trang web mở được bằng link, nhưng người lạ chỉ thấy màn đăng nhập. Log có ghi tên nguồn tin
+bị lỗi. GitHub tắt lịch chạy nếu repo public không có hoạt động trong 60 ngày.
 
 ## 4. Kiến trúc
 
@@ -235,9 +234,8 @@ có kết quả ngay; giờ bỏ, để token Pro chỉ nằm ở một nơi và
 
 Mình không xem hay nhập token của bạn.
 
-1. GitHub: tạo repo private.
+1. GitHub: tạo repo public.
 2. Claude: chạy `claude setup-token`, dán vào Actions Secrets, tắt usage credits.
 3. Zalo: tạo bot riêng, nhắn cho bot một tin, dán bot token vào Actions Secrets.
 4. Google Cloud: project mới, bật Drive API, scope `drive.file`, client Desktop và Web, publish app.
    Làm theo `Tenure/docs/GOOGLE-SETUP.md`.
-5. Cloudflare: tài khoản miễn phí, cần từ phase 3.

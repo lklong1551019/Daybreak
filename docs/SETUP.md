@@ -1,7 +1,8 @@
 # Setup
 
 Values go into `.env.local` for this Mac (`cp .env.example .env.local`) and into the repository's
-Settings > Secrets and variables > Actions, under the same names. Never paste one anywhere else.
+Settings > Secrets and variables > Actions, as **secrets** (not variables), under the same names. The
+repository is public: never paste a value into a file, an issue, or a workflow.
 
 ## 1. Google Drive
 
@@ -23,7 +24,12 @@ With `drive.file`, Daybreak sees only the files it made.
 
 1. In Claude, Settings > Usage: turn off usage credits, so nothing is ever billed.
 2. Sign in with the personal Pro account, not a work one (`claude auth status` shows the plan).
-3. Run `claude setup-token` and put the result in `CLAUDE_CODE_OAUTH_TOKEN`. It lasts a year.
+3. Run `claude setup-token` and paste the result straight into the GitHub secret
+   `CLAUDE_CODE_OAUTH_TOKEN`. This Mac does not need a copy. It lasts a year.
+
+GitHub encrypts the secret, never shows it again, and hides it in logs. Only a step that names it gets
+it, and pull requests from forks never do. If it may have leaked, delete the secret and revoke the
+token in the Claude account.
 
 Only the probe uses it so far.
 
@@ -40,3 +46,6 @@ work from GitHub: a paper can block foreign addresses.
 ## 5. Go
 
 Run the **Morning** workflow once by hand. After that it runs by itself at 6:03 and 7:03.
+
+On a public repository GitHub turns the schedule off after 60 days without activity. Turn it back on
+under Actions > Morning.

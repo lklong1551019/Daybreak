@@ -11,9 +11,8 @@ copy, and installs to `/Applications`. The app is signed for this Mac only, so e
 own. No Apple account is needed.
 
 The app checks for newer builds every 12 hours, and on **Daybreak > Kiểm tra bản mới...**. The window
-shows what changed and the command above. It reads `https://<WEB_HOST>/releases.json`, which the web
-app publishes, because the repository is private. Until the web app exists and `WEB_HOST` is set in
-`apps/mac/Config/Base.xcconfig`, the window reports that it could not check.
+shows what changed and the command above. It reads
+`releases.json` from the main branch on GitHub, so a release counts once it is pushed.
 
 ## Cut a release
 

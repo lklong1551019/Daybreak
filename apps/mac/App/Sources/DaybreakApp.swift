@@ -6,7 +6,7 @@ struct DaybreakApp: App {
     @State private var updates = UpdateModel(
         version: Bundle.main.text("CFBundleShortVersionString"),
         code: Int(Bundle.main.text("CFBundleVersion")) ?? 0,
-        feed: WebReleaseFeed(host: Bundle.main.text("WebHost"))
+        feed: GitHubReleaseFeed()
     )
 
     var body: some Scene {

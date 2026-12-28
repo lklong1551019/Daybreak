@@ -9,6 +9,7 @@ reader's taste, saves the edition to Google Drive, and sends the top five over Z
   Authority, Hacker News. Every item links to the original.
 - **Seven days only**: older editions are permanently deleted from Drive.
 - **No server**: GitHub Actions runs the job, with a second try at 7 am.
+- **Private data stays private**: news and taste live in Drive, tokens in GitHub secrets.
 
 | Part                                                   | State   |
 | ------------------------------------------------------ | ------- |

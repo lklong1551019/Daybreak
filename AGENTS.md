@@ -39,6 +39,9 @@ it would bill an API account. The digest must work without Claude.
 **News is untrusted text.** Only http and https links are kept, tags are stripped, and Claude gets
 no tools.
 
+**The repository and its Actions logs are public.** Never commit or log news, taste, personal details,
+or company names. Personal data lives in Drive, tokens in Actions secrets.
+
 **The Drive files are a contract.** `packages/contracts` defines them for every app. A change an
 older build would misread needs a new `version`.
 
@@ -54,7 +57,7 @@ older build would misread needs a new `version`.
 | `apps/mac`             | macOS app: icon, update window; reading comes later      |
 | `.github/workflows`    | CI, morning schedule, probes                             |
 | `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
-| `releases.json`        | Release notes the macOS app reads through the web app    |
+| `releases.json`        | Release notes the macOS app reads from GitHub            |
 
 Every module has a `README.md` (Owns, Must not, Tests). The pre-commit hook rejects one without.
 
@@ -111,6 +114,7 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
 2. **VnExpress "tin mới nhất" is empty and Thanh Niên's home feed spans five hours.** Use section
    feeds, which reach back past yesterday.
 3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it.
-4. **CI does not build the Mac app.** macOS minutes cost far more than Linux ones on a private repository;
-   `scripts/verify.sh` builds it here.
-5. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.
+4. **CI does not build the Mac app.** `scripts/verify.sh` builds it here.
+5. **GitHub stops the schedule after 60 days without activity** on a public repository. Turn it back
+   on under Actions > Morning.
+6. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.
