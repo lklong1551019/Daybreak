@@ -111,6 +111,6 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
 2. **VnExpress "tin mới nhất" is empty and Thanh Niên's home feed spans five hours.** Use section
    feeds, which reach back past yesterday.
 3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it.
-4. **CI does not build the Mac app.** macOS minutes cost ten times as much on a private repository;
+4. **CI does not build the Mac app.** macOS minutes cost far more than Linux ones on a private repository;
    `scripts/verify.sh` builds it here.
 5. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.
