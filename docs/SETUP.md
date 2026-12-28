@@ -7,13 +7,22 @@ repository is public: never paste a value into a file, an issue, or a workflow.
 ## 1. Google Drive
 
 1. In [Google Cloud](https://console.cloud.google.com), create a project and enable the Drive API.
-2. OAuth consent screen: External, scope `drive.file` only. Then **publish the app**: in "Testing"
-   the sign-in expires after 7 days.
+2. OAuth consent screen: External, scope `drive.file` only, your own address under Test users.
 3. Create an OAuth client of type Desktop. Put its two values in `GOOGLE_CLIENT_ID` and
    `GOOGLE_CLIENT_SECRET`.
 4. Run `npm run google:login` and sign in. It saves `GOOGLE_REFRESH_TOKEN` to `.env.local`.
 
 With `drive.file`, Daybreak sees only the files it made.
+
+In "Testing" the sign-in expires after 7 days. To publish the app:
+
+1. GitHub: Settings > Pages > Source: **GitHub Actions**, then run the **Pages** workflow.
+2. Google, Branding: home page `https://lklong1551019.github.io/Daybreak/`, privacy policy
+   `https://lklong1551019.github.io/Daybreak/privacy.html`, authorized domain
+   `lklong1551019.github.io`. No logo: it would need a review.
+3. Google, Audience: **Publish app**, until the status reads "In production".
+4. Run `npm run google:login` again and replace the `GOOGLE_REFRESH_TOKEN` secret: the earlier
+   sign-in keeps its 7-day limit.
 
 ## 2. Zalo
 

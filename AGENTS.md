@@ -56,6 +56,7 @@ older build would misread needs a new `version`.
 | `apps/job`             | Morning job, probes, sign-in helpers                     |
 | `apps/mac`             | macOS app: icon, update window; reading comes later      |
 | `.github/workflows`    | CI, morning schedule, probes                             |
+| `site/`                | Home page and privacy policy, on GitHub Pages            |
 | `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
 | `releases.json`        | Release notes the macOS app reads from GitHub            |
 
