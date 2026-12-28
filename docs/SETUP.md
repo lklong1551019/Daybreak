@@ -18,7 +18,7 @@ With `drive.file`, Daybreak sees only the files it made.
 ## 2. Zalo
 
 1. Create a bot of its own and put its token in `ZALO_BOT_TOKEN`.
-2. Write anything to the bot in Zalo, then run `npm run zalo:chat-id`. It saves `ZALO_CHAT_ID`.
+2. Run `npm run zalo:chat-id` and write anything to the bot while it waits. It saves `ZALO_CHAT_ID`.
 
 ## 3. Claude
 

@@ -44,12 +44,15 @@ export class ZaloMessenger implements Messenger {
   }
 }
 
-/** The chat of the last person who wrote to the bot; undefined when nobody has yet. */
+/** How long Zalo holds a request open while nobody has written. */
+const waitSeconds = 30
+
+/** Waits for someone to write to the bot; undefined when nobody does. */
 export async function findChatId(
   botToken: string,
   fetch: typeof globalThis.fetch = globalThis.fetch,
 ): Promise<string | undefined> {
-  const result = await call(fetch, botToken, 'getUpdates', { timeout: 10 })
+  const result = await call(fetch, botToken, 'getUpdates', { timeout: String(waitSeconds) })
   const update = (Array.isArray(result) ? result.at(-1) : result) as
     { message?: { chat?: { id?: string | number } } } | undefined
   const id = update?.message?.chat?.id
@@ -70,7 +73,7 @@ async function call(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMillis),
+      signal: AbortSignal.timeout(method === 'getUpdates' ? 2 * waitSeconds * 1000 : timeoutMillis),
     })
     reply = (await response.json().catch(() => ({}))) as Reply
   } catch {
