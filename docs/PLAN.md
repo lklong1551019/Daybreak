@@ -21,6 +21,14 @@ Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 | Tin Zalo | Mỗi tin có link mở bài gốc |
 | Màn hình thêm | Nguồn tin; Token và chi phí (cả web và macOS) |
 
+Bổ sung sau khi duyệt (28/12/2026):
+
+- Tên app và repo: **Daybreak**. Tin Zalo để plain text.
+- App và web hiện ảnh của từng tin, tải thẳng từ báo khi xem, không lưu vào Drive. Android Developers Blog
+  và Hacker News không có ảnh nên hiện dạng chữ.
+- App macOS có icon riêng và cửa sổ kiểm tra bản mới, cách cài như Tenure: `git pull && scripts/install-app.sh`.
+- Sau mỗi tính năng: dọn code, refactor, kiểm tra CVE và hiệu năng, cập nhật docs, rồi commit và push.
+
 ## 2. Cách hoạt động
 
 ```

@@ -14,3 +14,10 @@ client_secret*.json
 # Agent local state
 HANDOFF.md
 .claude/settings.local.json
+
+# macOS app
+.build/
+xcuserdata/
+DerivedData/
+apps/mac/Config/Local.xcconfig
+apps/mac/Config/Secrets.xcconfig

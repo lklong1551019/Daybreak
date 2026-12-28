@@ -44,15 +44,17 @@ older build would misread needs a new `version`.
 
 ## Layout
 
-| Path                   | Role                                                  |
-| ---------------------- | ----------------------------------------------------- |
-| `packages/domain`      | Rules: days, filter, dedupe, rank, digest, retention  |
-| `packages/application` | Use cases and ports                                   |
-| `packages/contracts`   | Drive file formats, with fixtures shared by every app |
-| `packages/adapters/*`  | One module per outside service                        |
-| `apps/job`             | Morning job, probes, sign-in helpers                  |
-| `.github/workflows`    | CI, morning schedule, probes                          |
-| `scripts/`             | `verify.sh`, module README check, git hooks           |
+| Path                   | Role                                                     |
+| ---------------------- | -------------------------------------------------------- |
+| `packages/domain`      | Rules: days, filter, dedupe, rank, digest, retention     |
+| `packages/application` | Use cases and ports                                      |
+| `packages/contracts`   | Drive file formats, with fixtures shared by every app    |
+| `packages/adapters/*`  | One module per outside service                           |
+| `apps/job`             | Morning job, probes, sign-in helpers                     |
+| `apps/mac`             | macOS app: icon, update window; reading comes later      |
+| `.github/workflows`    | CI, morning schedule, probes                             |
+| `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
+| `releases.json`        | Release notes the macOS app reads through the web app    |
 
 Every module has a `README.md` (Owns, Must not, Tests). The pre-commit hook rejects one without.
 
@@ -80,6 +82,7 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
   say why, not what.
 - Node runs the TypeScript directly: no enums, no parameter properties, `.ts` in imports.
 - Use cases and rules never call `new Date()` or `fetch`; they get a clock or a port.
+- Swift: one package in `apps/mac/Packages`, Swift Testing, build settings only in `Base.xcconfig`.
 - Tests use fakes and recorded shapes: no network, no accounts, no tokens.
 - UI text is Vietnamese. Technical terms with no good Vietnamese word stay in English (input,
   output, token).
@@ -108,4 +111,6 @@ npm run morning:dry-run        # real feeds, prints the digest, saves and sends 
 2. **VnExpress "tin mới nhất" is empty and Thanh Niên's home feed spans five hours.** Use section
    feeds, which reach back past yesterday.
 3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it.
-4. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.
+4. **CI does not build the Mac app.** macOS minutes cost ten times as much on a private repository;
+   `scripts/verify.sh` builds it here.
+5. **Claude Code is pinned in the workflow.** Its `--bare` mode ignores the Pro token.

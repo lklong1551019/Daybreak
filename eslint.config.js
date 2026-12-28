@@ -18,7 +18,7 @@ const layer = (files, group, message) => ({
 })
 
 export default tseslint.config(
-  { ignores: ['**/dist', '**/node_modules', 'coverage'] },
+  { ignores: ['**/dist', '**/node_modules', 'coverage', '**/.build'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

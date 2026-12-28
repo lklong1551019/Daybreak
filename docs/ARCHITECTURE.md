@@ -49,6 +49,11 @@ One folder, `Daybreak`. Files are found by hidden tags (`appProperties`), never 
 
 The job and the apps never write the same file, so there is nothing to merge.
 
+## The macOS app
+
+A shell so far: icon, empty main window, update window. See [apps/mac](../apps/mac/README.md) and
+[RELEASE.md](RELEASE.md).
+
 ## Pictures
 
 An edition holds the address of each picture, not the picture. The apps load it from the paper when

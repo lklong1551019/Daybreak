@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["packages", "apps/job", "vitest.config.ts"]
+  "include": ["packages", "apps/job", "scripts", "vitest.config.ts"]
 }
