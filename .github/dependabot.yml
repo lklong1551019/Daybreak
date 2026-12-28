@@ -11,3 +11,10 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Follows the Node version in .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
