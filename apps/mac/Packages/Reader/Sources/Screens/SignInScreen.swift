@@ -11,18 +11,18 @@ struct SignInScreen: View {
                 .resizable()
                 .frame(width: 96, height: 96)
                 .accessibilityHidden(true)
-            Text("Bản Tin Sáng").font(Theme.nameplate).accessibilityAddTraits(.isHeader)
+            Text("Bản Tin Sáng").font(Theme.nameplate).tracking(-1.3).accessibilityAddTraits(.isHeader)
             Text("Số báo nằm trong Google Drive của bạn. App chỉ xem được file do Daybreak tạo.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSoft)
             Button("Đăng nhập bằng Google") { Task { await paper.signIn() } }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.paperPrimary)
                 .disabled(paper.isSigningIn)
             if let error = paper.signInError {
-                Text(text(error)).foregroundStyle(.secondary)
+                Text(text(error)).foregroundStyle(Theme.inkSoft)
             }
         }
-        .font(Theme.body)
+        .paperStyle()
+        .rising()
         .multilineTextAlignment(.center)
         .padding(32)
         .frame(maxWidth: 520, maxHeight: .infinity)

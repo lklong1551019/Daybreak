@@ -65,11 +65,25 @@ describe('reading', () => {
     const [first] = await screen.findAllByRole('button', { name: 'Đọc sau' })
     fireEvent.click(first!)
     fireEvent.click(screen.getByRole('link', { name: 'Mở bài gốc' }))
-    click('Đọc sau', 'link')
+    click(/^Đọc sau/, 'link')
     expect(await screen.findByRole('heading', { name: 'Đọc sau' })).toBeTruthy()
     expect(screen.getAllByRole('article')).toHaveLength(1)
     await vi.waitFor(async () =>
       expect(await library.reading.load()).toMatchObject([{ read: true, later: true }]),
+    )
+  })
+
+  test('putting a story aside can be undone from the message', async () => {
+    const { library } = open()
+    const [bookmark] = await screen.findAllByRole('button', { name: /^Đọc sau: / })
+    fireEvent.click(bookmark!)
+    expect(bookmark!.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByText('Đã lưu vào Đọc sau')).toBeTruthy()
+    click('Hoàn tác')
+    expect(bookmark!.getAttribute('aria-pressed')).toBe('false')
+    expect(screen.queryByText('Đã lưu vào Đọc sau')).toBeNull()
+    await vi.waitFor(async () =>
+      expect((await library.reading.load()).some(({ later }) => later)).toBe(false),
     )
   })
 
@@ -158,7 +172,7 @@ describe('taste', () => {
     const [less] = await screen.findAllByRole('button', { name: 'Bớt tin kiểu này' })
     const before = (await library.inbox.load()).length
     fireEvent.click(less!)
-    fireEvent.click(await screen.findByRole('button', { name: 'Sẽ bớt tin kiểu này' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sẽ bớt từ sáng mai' }))
     await vi.waitFor(async () => expect(await library.inbox.load()).toHaveLength(before))
   })
 })

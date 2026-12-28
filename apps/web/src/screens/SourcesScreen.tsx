@@ -150,7 +150,9 @@ function SourceRow({ source }: { source: Source }) {
         )}
       </div>
       <div className="status small soft">
-        {enabled ? describe(report) : 'Đang tắt'}
+        <span className={enabled && report?.complete === false ? 'warning' : undefined}>
+          {enabled ? describe(report) : 'Đang tắt'}
+        </span>
         {isAdded(source) && (
           <button
             type="button"

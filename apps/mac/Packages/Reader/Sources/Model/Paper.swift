@@ -20,6 +20,8 @@ public final class Paper {
     /// The reader's files with the waiting changes on top.
     private(set) var reader = ReaderData()
     private(set) var waiting: [ReaderChange] = []
+    /// What the reader just did, while it can be taken back.
+    private(set) var toast: Toast?
 
     private let account: any Account
     private let library: any Library
@@ -77,6 +79,7 @@ public final class Paper {
         waiting = []
         reader = ReaderData()
         problem = nil
+        toast = nil
         loadedAt = .distantPast
         keep { await $0.clear() }
         await account.signOut()
@@ -186,7 +189,11 @@ extension Paper {
     }
 
     func setLater(_ story: Story, _ later: Bool) {
-        change(.reading(ReadingChange(day: story.day, id: story.item.id, later: later, madeOn: today)))
+        let mark = { (later: Bool) in
+            ReaderChange.reading(ReadingChange(day: story.day, id: story.item.id, later: later, madeOn: self.today))
+        }
+        change(mark(later))
+        toast = Toast(text: later ? "Đã lưu vào Đọc sau" : "Đã bỏ khỏi Đọc sau", undo: mark(!later))
     }
 
     func wantsLess(_ story: Story) -> Bool {
@@ -195,11 +202,37 @@ extension Paper {
 
     /// Leaves the story for the morning run to learn from, like a pasted link.
     func setLess(_ story: Story, _ less: Bool) {
-        let (url, title) = (story.item.url, story.item.title)
-        change(.inbox(less ? .add(TasteLink(url: url, want: .less, title: title)) : .remove(url)))
+        let url = story.item.url
+        let (add, remove) = (
+            ReaderChange.inbox(.add(TasteLink(url: url, want: .less, title: story.item.title))),
+            ReaderChange.inbox(.remove(url))
+        )
+        change(less ? add : remove)
+        toast = Toast(
+            text: less ? "Từ sáng mai sẽ bớt tin kiểu này" : "Giữ tin kiểu này như cũ",
+            undo: less ? remove : add
+        )
+    }
+
+    func undo() {
+        guard let toast else { return }
+        change(toast.undo)
+        self.toast = nil
+    }
+
+    /// A newer message stays.
+    func dismiss(_ old: Toast) {
+        if toast?.id == old.id { toast = nil }
     }
 
     var guesses: [Suggestion] { reader.inbox.open(contents.suggestions) }
+}
+
+/// A message about a change, and the change that takes it back.
+struct Toast: Identifiable {
+    let id = UUID()
+    let text: String
+    let undo: ReaderChange
 }
 
 /// One item and the edition it is in.

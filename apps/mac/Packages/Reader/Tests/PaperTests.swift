@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Domain
 import Foundation
@@ -47,6 +48,28 @@ struct PaperTests {
         await paper.settle()
         #expect(paper.waiting.isEmpty)
         #expect(await library.contents.reader.reading.map(\.id) == [story.item.id])
+    }
+
+    @Test func aChangeCanBeTakenBackFromItsMessage() async throws {
+        let paper = await open()
+        let story = try firstStory(paper)
+        paper.setLater(story, true)
+        let first = try #require(paper.toast)
+        paper.setLess(story, true)
+        paper.dismiss(first)
+        #expect(paper.toast != nil, "a newer message stays")
+        paper.undo()
+        #expect(!paper.wantsLess(story) && paper.mark(story).later && paper.toast == nil)
+    }
+
+    @Test(arguments: [
+        ("Bitter", ["Regular", "SemiBold", "Bold"]), ("BeVietnamPro", ["Regular", "Medium", "SemiBold"]),
+    ])
+    func theFontsAreInTheApp(family: String, weights: [String]) throws {
+        for weight in weights {
+            let name = try #require(Typeface(rawValue: family)).name(try #require(.init(rawValue: weight)))
+            #expect(NSFont(name: name, size: 12)?.fontName == name)
+        }
     }
 
     @Test func worksOfflineAcrossARestart() async throws {

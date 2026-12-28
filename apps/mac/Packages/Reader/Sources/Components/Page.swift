@@ -9,9 +9,10 @@ struct Page<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title).font(Theme.title).accessibilityAddTraits(.isHeader)
-                    Text(detail).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Rule(color: Theme.rule, height: 2).padding(.bottom, 10)
+                    Text(title).font(Theme.title).tracking(-0.6).accessibilityAddTraits(.isHeader)
+                    Text(detail).foregroundStyle(Theme.inkSoft)
                 }
                 content
             }
@@ -21,9 +22,15 @@ struct Page<Content: View>: View {
 }
 
 extension View {
+    /// The type, inks, and buttons of the paper.
+    func paperStyle() -> some View {
+        font(Theme.body).foregroundStyle(Theme.ink).buttonStyle(.paper)
+    }
+
     func pageFrame() -> some View {
-        font(Theme.body)
-            .frame(maxWidth: 1080, alignment: .leading)
+        paperStyle()
+            .rising()
+            .frame(maxWidth: 1160, alignment: .leading)
             .padding(.horizontal, 32)
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity)
@@ -43,6 +50,16 @@ struct Block<Content: View>: View {
     }
 }
 
+/// A thin line between things.
+struct Rule: View {
+    var color = Theme.line
+    var height: CGFloat = 1
+
+    var body: some View {
+        Rectangle().fill(color).frame(height: height).accessibilityHidden(true)
+    }
+}
+
 /// A line across the page about something the reader should know.
 struct Notice<Actions: View>: View {
     let text: String
@@ -54,10 +71,12 @@ struct Notice<Actions: View>: View {
             Spacer(minLength: 0)
             actions
         }
-        .font(Theme.body)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Theme.notice, in: .rect(cornerRadius: Theme.radius))
+        .paperStyle()
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 6)
+        .frame(minHeight: 46)
+        .background(Theme.accentSoft, in: .rect(cornerRadius: 23))
     }
 }
 

@@ -59,8 +59,14 @@ struct Picture: View {
     let address: WebAddress?
     var ratio: CGFloat = 16 / 9
     var pixels = 800
+    /// While the story is pointed at.
+    var isZoomed = false
+    /// Once the story is read.
+    var isFaded = false
 
     @Environment(\.pictures) private var pictures
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: CGImage?
     @State private var hasFailed = false
 
@@ -69,9 +75,17 @@ struct Picture: View {
             Theme.accentSoft
                 .aspectRatio(ratio, contentMode: .fit)
                 .overlay {
-                    if let image { Image(decorative: image, scale: 1).resizable().scaledToFill() }
+                    if let image {
+                        Image(decorative: image, scale: 1)
+                            .resizable()
+                            .scaledToFill()
+                            .scaleEffect(isZoomed && !reduceMotion ? 1.035 : 1)
+                            .animation(.smooth(duration: 0.45), value: isZoomed)
+                    }
                 }
-                .clipShape(.rect(cornerRadius: Theme.radius))
+                .clipShape(.rect(cornerRadius: Theme.pictureRadius))
+                .opacity(isFaded ? 0.6 : Theme.pictureOpacity(colorScheme))
+                .animation(.easeOut(duration: 0.22), value: isFaded)
                 .accessibilityHidden(true)
                 .task(id: address) {
                     image = await pictures.load(address, width: pixels)

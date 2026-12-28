@@ -36,8 +36,8 @@ struct DayScreen: View {
 }
 
 private struct EditionPage<End: View>: View {
-    private static var topicsBesideLead: Int { 2 }
     private static var widthForTwoColumns: CGFloat { 760 }
+    private static var widthForLargeLead: CGFloat { 940 }
 
     let edition: Edition
     var isLate = false
@@ -46,30 +46,29 @@ private struct EditionPage<End: View>: View {
 
     var body: some View {
         let (lead, groups) = edition.layout
-        let below = groups.dropFirst(Self.topicsBesideLead).flatMap(\.items)
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 28) {
                 if isLate { Notice(text: "Số báo hôm nay chưa ra. Đây là số mới nhất đang có.") }
                 Masthead(
                     day: edition.day,
                     detail: "\(edition.items.count) tin được chọn, đọc hết trong \(edition.readingMinutes) phút"
                 )
-                front(lead, groups.prefix(Self.topicsBesideLead))
-                if !below.isEmpty {
-                    Divider()
+                front(lead, groups.first)
+                if groups.count > 1 {
                     LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 220), spacing: 28, alignment: .top)],
+                        columns: [GridItem(.adaptive(minimum: 420), spacing: 40, alignment: .top)],
                         alignment: .leading,
-                        spacing: 28
+                        spacing: 32
                     ) {
-                        ForEach(below.map(story)) { CardStory(story: $0) }
+                        ForEach(groups.dropFirst(), id: \.topic) { topic($0, isBeside: true) }
                     }
                 }
-                Rectangle().frame(height: 2).accessibilityHidden(true)
+                Rule(color: Theme.rule, height: 2)
                 HStack {
                     Text("Hết số báo.")
                     end
                 }
+                .font(Theme.end)
             }
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.width
@@ -80,31 +79,42 @@ private struct EditionPage<End: View>: View {
         }
     }
 
-    private func story(_ item: Edition.Item) -> Story { Story(day: edition.day, item: item) }
-
-    private func front(_ lead: Edition.Item?, _ groups: ArraySlice<Edition.TopicGroup>) -> some View {
+    /// The lead, and the best topic beside it when there is room.
+    private func front(_ lead: Edition.Item?, _ group: Edition.TopicGroup?) -> some View {
         let isWide = width >= Self.widthForTwoColumns
         let layout =
             isWide
-            ? AnyLayout(HStackLayout(alignment: .top, spacing: 36))
+            ? AnyLayout(HStackLayout(alignment: .top, spacing: 40))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 28))
         return layout {
-            if let lead { LeadStory(story: story(lead)).frame(maxWidth: .infinity, alignment: .leading) }
-            VStack(alignment: .leading, spacing: 24) {
-                ForEach(groups, id: \.topic) { group in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(group.topic.name)
-                            .font(Theme.label)
-                            .padding(.bottom, 8)
-                            .accessibilityAddTraits(.isHeader)
-                        Rectangle().frame(height: 1).accessibilityHidden(true)
-                        ForEach(group.items.map(story)) { LineStory(story: $0) }
-                    }
-                }
+            if let lead {
+                LeadStory(story: story(lead), isWide: width >= Self.widthForLargeLead)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(width: isWide ? width * 0.36 : nil)
+            if let group { topic(group, isBeside: false).frame(width: isWide ? (width - 40) / 3 : nil) }
         }
     }
+
+    private func topic(_ group: Edition.TopicGroup, isBeside: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Rule(color: Theme.rule)
+            HStack(alignment: .firstTextBaseline) {
+                Text(group.topic.name).font(Theme.label).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("\(group.items.count) tin").font(Theme.small).foregroundStyle(Theme.inkSoft)
+            }
+            .padding(.top, 4)
+            StoryRows(stories: group.items.map(story)) { story in
+                if story.item == group.items.first {
+                    MainStory(story: story, isBeside: isBeside)
+                } else {
+                    ShortStory(story: story)
+                }
+            }
+        }
+    }
+
+    private func story(_ item: Edition.Item) -> Story { Story(day: edition.day, item: item) }
 }
 
 private struct EmptyEdition: View {
@@ -121,11 +131,12 @@ private struct Masthead: View {
     let detail: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Rectangle().frame(height: 3).accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 14) {
+            Rule(color: Theme.rule, height: 2)
             HStack(alignment: .lastTextBaseline) {
                 Text("Bản Tin Sáng")
                     .font(Theme.nameplate)
+                    .tracking(-1.3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
@@ -134,9 +145,9 @@ private struct Masthead: View {
                     Text(day.long)
                     Text(detail)
                 }
-                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(Theme.inkSoft)
             }
-            Rectangle().frame(height: 1).accessibilityHidden(true)
         }
     }
 }

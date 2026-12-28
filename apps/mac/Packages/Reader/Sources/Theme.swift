@@ -1,32 +1,82 @@
 import AppKit
+import CoreText
 import SwiftUI
 
-/// Every color and font of the reader. Nothing else in this module names one.
+/// Every color and font of the reader: the theme "Rạng đông", as in `apps/web/src/theme.css`.
+/// Nothing else in this module names one.
 enum Theme {
-    static let paper = Color(nsColor: .textBackgroundColor)
-    static let line = Color(nsColor: .separatorColor)
-    static let accent = Color(light: 0x0F6A62, dark: 0x5FC2B6)
-    static let accentSoft = Color(light: 0xE4EDEB, dark: 0x233532)
-    static let notice = Color(light: 0xFDF3E7, dark: 0x3A2E1E)
+    static let paper = Color(light: 0xF6F5FB, dark: 0x15162B)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x21223F)
+    static let hover = Color(light: 0xEBEAF2, dark: 0x24253A)
+    static let ink = Color(light: 0x1F1D40, dark: 0xECEAFB)
+    static let inkSoft = Color(light: 0x56547A, dark: 0xACAACD)
+    static let line = Color(light: 0xDCD9EA, dark: 0x34355C)
+    static let rule = Color(light: 0x1F1D40, dark: 0x8A88B8)
+    static let controlLine = Color(light: 0x827FA6, dark: 0x7875A3)
+    static let accent = Color(light: 0xB3283F, dark: 0xFF9A7D)
+    static let accentHover = Color(light: 0xBE495D, dark: 0xDA8570)
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0x15162B)
+    static let accentSoft = Color(light: 0xFBDFDC, dark: 0x47293B)
+    static let onAccentSoft = Color(light: 0x94192F, dark: 0xFFB9A3)
+    static let warning = Color(light: 0x9A4A00, dark: 0xF2B155)
     // Chart colors, checked together for color blindness on both backgrounds.
-    static let input = Color(light: 0x00897B, dark: 0x1A9E8F)
-    static let output = Color(light: 0xB45309, dark: 0xC9701A)
+    static let input = Color(light: 0x4A5BD0, dark: 0x7D8CF0)
+    static let output = Color(light: 0xD1553A, dark: 0xE0704F)
 
-    static let nameplate = serif(44, .bold)
-    static let title = serif(30, .bold)
-    static let lead = serif(30, .bold)
-    static let heading = serif(20, .semibold)
-    static let story = serif(17, .semibold)
-    static let summary = serif(17, .regular)
-    static let figure = serif(26, .semibold)
-    static let body = Font.system(size: 14)
-    static let label = Font.system(size: 13, weight: .semibold)
-    static let small = Font.system(size: 12.5)
+    static let nameplate = serif(64, .bold)
+    static let title = serif(40, .bold)
+    static let lead = serif(46, .bold)
+    static let leadNarrow = serif(32, .bold)
+    static let heading = serif(22, .bold)
+    static let story = serif(22, .bold)
+    static let savedStory = serif(20, .semibold)
+    static let shortStory = serif(17, .semibold)
+    static let summary = serif(18, .regular)
+    static let end = serif(20, .regular)
+    static let figure = sans(28, .semibold)
+    static let body = sans(14.5, .regular)
+    static let label = sans(14.5, .semibold)
+    static let tag = sans(13, .semibold)
+    static let control = sans(13.5, .medium)
+    static let small = sans(13.5, .regular)
 
-    static let radius: CGFloat = 4
+    static let controlHeight: CGFloat = 34
+    static let pictureRadius: CGFloat = 14
+    static let rowRadius: CGFloat = 10
 
-    private static func serif(_ size: CGFloat, _ weight: Font.Weight) -> Font {
-        .system(size: size, weight: weight, design: .serif)
+    static func pictureOpacity(_ scheme: ColorScheme) -> Double { scheme == .dark ? 0.88 : 1 }
+
+    private static func serif(_ size: CGFloat, _ weight: Typeface.Weight) -> Font {
+        .custom(Typeface.serif.name(weight), fixedSize: size)
+    }
+
+    private static func sans(_ size: CGFloat, _ weight: Typeface.Weight) -> Font {
+        .custom(Typeface.sans.name(weight), fixedSize: size)
+    }
+}
+
+/// The fonts in this module's `Fonts` folder. Both cover Vietnamese.
+enum Typeface: String {
+    case serif = "Bitter"
+    case sans = "BeVietnamPro"
+
+    enum Weight: String {
+        case regular = "Regular"
+        case medium = "Medium"
+        case semibold = "SemiBold"
+        case bold = "Bold"
+    }
+
+    /// For this app only, once, before the first use.
+    private static let register: Void = {
+        for file in Bundle.module.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? [] {
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        }
+    }()
+
+    func name(_ weight: Weight) -> String {
+        Self.register
+        return "\(rawValue)-\(weight.rawValue)"
     }
 }
 

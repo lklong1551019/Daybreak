@@ -3,7 +3,7 @@
 //
 //   swift scripts/render-app-icon.swift
 //
-// The sun comes up behind the morning paper. Drawn on the macOS grid: 1024 px canvas, 824 px body.
+// The sun rises out of the lines of the paper. Drawn on the macOS grid: 1024 px canvas, 824 px body.
 import AppKit
 
 let canvas: CGFloat = 1024
@@ -11,7 +11,7 @@ let catalog = URL(filePath: "apps/mac/App/Sources/Assets.xcassets")
 
 func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(
-        red: CGFloat((hex >> 16) & 0xFF) / 255,
+        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
         green: CGFloat((hex >> 8) & 0xFF) / 255,
         blue: CGFloat(hex & 0xFF) / 255,
         alpha: alpha
@@ -25,7 +25,7 @@ func bitmap(_ pixels: Int) -> CGContext {
         height: pixels,
         bitsPerComponent: 8,
         bytesPerRow: 0,
-        space: CGColorSpaceCreateDeviceRGB(),
+        space: CGColorSpace(name: CGColorSpace.sRGB)!,
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     )!
 }
@@ -48,37 +48,20 @@ func withShadow(_ ctx: CGContext, blur: CGFloat, _ alpha: CGFloat, draw: () -> V
     ctx.restoreGState()
 }
 
-func drawSky(_ ctx: CGContext) {
-    let colors = [color(0x0B4F4A), color(0x17857A)] as CFArray
-    let sky = CGGradient(colorsSpace: nil, colors: colors, locations: nil)!
-    ctx.drawLinearGradient(sky, start: CGPoint(x: 0, y: 924), end: CGPoint(x: 0, y: 100), options: [])
-}
-
-func drawSun(_ ctx: CGContext) {
-    let center = CGPoint(x: 512, y: canvas - 470)
-    ctx.setLineCap(.round)
-    ctx.setLineWidth(34)
-    ctx.setStrokeColor(color(0xFFC857))
-    for degrees in stride(from: 18.0, through: 162.0, by: 28.8) {
-        let angle = degrees * .pi / 180
-        ctx.move(to: CGPoint(x: center.x + cos(angle) * 232, y: center.y + sin(angle) * 232))
-        ctx.addLine(to: CGPoint(x: center.x + cos(angle) * 288, y: center.y + sin(angle) * 288))
+/// Two glows and the sun, cut by the horizon, over three lines of text.
+func drawHorizon(_ ctx: CGContext) {
+    fill(ctx, rect(100, 100, 824, 824), color(0x1F2158))
+    let center = CGPoint(x: 512, y: canvas - 556)
+    for (radius, hex) in [(372, 0x383079), (296, 0x74408A), (216, 0xFF8A5C)] as [(CGFloat, UInt32)] {
+        ctx.addArc(center: center, radius: radius, startAngle: 0, endAngle: .pi, clockwise: false)
+        ctx.closePath()
+        ctx.setFillColor(color(hex))
+        ctx.fillPath()
     }
-    ctx.strokePath()
-    fill(ctx, CGRect(x: center.x - 180, y: center.y - 180, width: 360, height: 360), radius: 180, color(0xFFB52E))
-}
-
-func drawPaper(_ ctx: CGContext) {
-    let ink = color(0x14181C)
-    let text = color(0x14181C, 0.32)
-    withShadow(ctx, blur: 36, 0.4) { fill(ctx, rect(232, 470, 560, 520), radius: 32, color(0xFFFFFF)) }
-    fill(ctx, rect(288, 528, 448, 56), radius: 12, ink)
-    fill(ctx, rect(288, 624, 206, 150), radius: 12, color(0x0F6A62))
-    for line in 0..<3 {
-        fill(ctx, rect(530, 624 + CGFloat(line) * 58, line == 2 ? 140 : 206, 30), radius: 15, text)
+    for (line, width) in [632, 472, 312].enumerated() {
+        let (x, y) = (512 - CGFloat(width) / 2, 596 + CGFloat(line) * 96)
+        fill(ctx, rect(x, y, CGFloat(width), 56), radius: 28, color(0xFFFFFF))
     }
-    fill(ctx, rect(288, 812, 448, 30), radius: 15, text)
-    fill(ctx, rect(288, 870, 448, 30), radius: 15, text)
 }
 
 func drawDevBand(_ ctx: CGContext) {
@@ -103,9 +86,7 @@ func drawIcon(dev: Bool) -> CGImage {
     }
     ctx.addPath(body)
     ctx.clip()
-    drawSky(ctx)
-    drawSun(ctx)
-    drawPaper(ctx)
+    drawHorizon(ctx)
     if dev { drawDevBand(ctx) }
     return ctx.makeImage()!
 }

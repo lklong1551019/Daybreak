@@ -18,7 +18,7 @@ struct DaybreakApp: App {
         Window("Daybreak", id: "main") {
             MainView(paper: paper, updates: updates)
         }
-        .defaultSize(width: 1240, height: 860)
+        .defaultSize(width: 1280, height: 880)
         .commands {
             CommandGroup(after: .appInfo) { UpdateCommand(updates: updates) }
             CommandGroup(replacing: .newItem) { PaperCommands(paper: paper) }

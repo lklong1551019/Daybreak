@@ -1,5 +1,6 @@
-import { openSuggestions } from '@daybreak/domain'
+import { openSuggestions, savedItems } from '@daybreak/domain'
 import { useEffect, useSyncExternalStore } from 'react'
+import { ToastArea } from './components/Toast.tsx'
 import { PaperContext, usePaper } from './model/context.ts'
 import type { Paper, Problem } from './model/paper.ts'
 import { type Route, routes, type Screen, useRoute } from './model/routes.ts'
@@ -55,7 +56,9 @@ export function App({ paper, session }: AppProps) {
     <div className="page">
       {canShow ? (
         <PaperContext value={paper}>
-          <PaperPage session={session} isExpired={signIn === 'expired'} />
+          <ToastArea>
+            <PaperPage session={session} isExpired={signIn === 'expired'} />
+          </ToastArea>
         </PaperContext>
       ) : (
         <SignInScreen session={session} state={signIn} />
@@ -102,8 +105,11 @@ function PaperPage({ session, isExpired }: { session: Session; isExpired: boolea
 }
 
 function Navigation({ route, session }: { route: Route; session: Session }) {
-  const [{ inbox, suggestions }] = usePaper()
-  const guesses = openSuggestions(inbox, suggestions).length
+  const [{ editions, reading, inbox, suggestions }] = usePaper()
+  const counts: Partial<Record<Screen, number>> = {
+    later: savedItems(editions, reading).length,
+    taste: openSuggestions(inbox, suggestions).length,
+  }
   return (
     <nav className="nav" aria-label="Chính">
       <ul>
@@ -114,7 +120,7 @@ function Navigation({ route, session }: { route: Route; session: Session }) {
               aria-current={route.screen === screen ? 'page' : undefined}
             >
               {name}
-              {screen === 'taste' && guesses > 0 && ` (${guesses})`}
+              <Count of={counts[screen as Screen]} />
             </a>
           </li>
         ))}
@@ -125,6 +131,17 @@ function Navigation({ route, session }: { route: Route; session: Session }) {
     </nav>
   )
 }
+
+/** Drawn anew for each number, so that it pops. */
+const Count = ({ of = 0 }: { of?: number | undefined }) =>
+  of > 0 && (
+    <>
+      {' '}
+      <span key={of} className="count">
+        {of}
+      </span>
+    </>
+  )
 
 function CurrentScreen({ route }: { route: Route }) {
   switch (route.screen) {

@@ -8,8 +8,8 @@ GitHub Pages at `/Daybreak/app/`; there is no server.
 | `src/model`      | What is loaded, unsaved changes, sign-in state, addresses        |
 | `src/data`       | Google sign-in and Drive behind `Library`, and the invented demo |
 | `src/screens`    | One file per screen                                              |
-| `src/components` | Stories, pictures, the token chart, wording                      |
-| `src/theme.css`  | Every color and font                                             |
+| `src/components` | Stories, pictures, the undo message, the token chart, wording    |
+| `src/theme.css`  | Every color and font, light and dark; the Mac's `Theme` matches  |
 
 **Owns**: showing the edition, and the reader's changes: read, read later, taste, links to learn from, sources. A
 change shows at once, is applied to the newest file in Drive, and waits when that fails.

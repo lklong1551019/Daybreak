@@ -1,5 +1,6 @@
 import { addLink, type Day, type EditionItem, markOf, removeLink } from '@daybreak/domain'
 import { usePaper } from '../model/context.ts'
+import { useToast } from '../model/toast.ts'
 import { formatTime, topicNames } from './format.ts'
 import { Picture } from './Picture.tsx'
 
@@ -8,79 +9,93 @@ interface StoryProps {
   readonly item: EditionItem
 }
 
-/** The first story of an edition, with its whole summary. */
+/** The first story of an edition, with everything about it. */
 export function LeadStory({ day, item }: StoryProps) {
-  const { className } = useMark(day, item)
+  const { readClass } = useMark(day, item)
   return (
-    <article className={`lead ${className}`}>
+    <article className={`lead ${readClass}`}>
       <Picture url={item.imageUrl} />
-      <p className="label">{topicNames[item.topic]}</p>
+      <p className="row">
+        <span className="tag strong">Tin đầu trang</span>
+        <span className="tag">{topicNames[item.topic]}</span>
+      </p>
       <h2>
-        <OriginalLink day={day} item={item} />
+        <OriginalLink day={day} item={item} className="headline" />
       </h2>
       <p className="summary">{item.summary}</p>
-      <Origin item={item} />
-      {item.reason && <p className="small soft">{item.reason}.</p>}
+      <div>
+        <Origin day={day} item={item} />
+        {item.reason && <p className="small soft">{item.reason}.</p>}
+      </div>
       <div className="row">
         <OriginalLink day={day} item={item} className="button primary">
           Mở bài gốc
         </OriginalLink>
-        <LaterButton day={day} item={item} className="button" />
-        <LessButton item={item} className="button" />
+        <LaterButton day={day} item={item} />
+        <LessButton item={item} />
       </div>
     </article>
   )
 }
 
-/** A story in a list, with a small picture beside it. */
-export function LineStory({ day, item }: StoryProps) {
-  const { className } = useMark(day, item)
+/** The first story of a topic: a large picture and the summary. */
+export function MainStory({ day, item }: StoryProps) {
+  const { readClass } = useMark(day, item)
   return (
-    <article className={`line ${className}`}>
+    <article className={`story main ${readClass}`}>
+      <Picture url={item.imageUrl} />
       <div className="text">
-        <StoryText day={day} item={item} />
+        <h3>
+          <OriginalLink day={day} item={item} className="headline" />
+        </h3>
+        <p>{item.summary}</p>
+        <StoryFoot day={day} item={item} />
+      </div>
+    </article>
+  )
+}
+
+/** Any other story: its title, with a small picture beside it. */
+export function ShortStory({ day, item }: StoryProps) {
+  const { readClass } = useMark(day, item)
+  return (
+    <article className={`story short ${readClass}`}>
+      <div className="text">
+        <h3>
+          <OriginalLink day={day} item={item} className="headline" />
+        </h3>
+        <StoryFoot day={day} item={item} />
       </div>
       <Picture url={item.imageUrl} />
     </article>
   )
 }
 
-/** A story in a column, with its picture on top and its topic, since columns mix topics. */
-export function CardStory({ day, item }: StoryProps) {
-  const { className } = useMark(day, item)
+function StoryFoot({ day, item }: StoryProps) {
   return (
-    <article className={`card ${className}`}>
-      <Picture url={item.imageUrl} />
-      <p className="label">{topicNames[item.topic]}</p>
-      <StoryText day={day} item={item} />
-    </article>
-  )
-}
-
-function StoryText({ day, item }: StoryProps) {
-  return (
-    <>
-      <h3>
-        <OriginalLink day={day} item={item} />
-      </h3>
-      <p className="soft">{item.summary}</p>
-      <Origin item={item} />
-      <div className="actions">
-        <LaterButton day={day} item={item} className="button plain" />
-        <LessButton item={item} className="button plain" />
-      </div>
-    </>
+    <div className="foot">
+      <Origin day={day} item={item} />
+      <Bookmark day={day} item={item} />
+    </div>
   )
 }
 
 function useMark(day: Day, item: EditionItem) {
   const [{ reading }, paper] = usePaper()
+  const showToast = useToast()
   const mark = markOf(reading, day, item.id)
+  const isRead = mark?.read ?? false
+  const isLater = mark?.later ?? false
+  const setLater = (later: boolean) => void paper.mark({ day, id: item.id, later })
   return {
-    className: mark?.read ? 'is-read' : '',
-    isLater: mark?.later ?? false,
-    setRead: () => void (mark?.read || paper.mark({ day, id: item.id, read: true })),
-    setLater: (later: boolean) => void paper.mark({ day, id: item.id, later }),
+    isRead,
+    isLater,
+    readClass: isRead ? 'is-read' : '',
+    setRead: () => void (isRead || paper.mark({ day, id: item.id, read: true })),
+    toggleLater: () => {
+      setLater(!isLater)
+      showToast(isLater ? 'Đã bỏ khỏi Đọc sau' : 'Đã lưu vào Đọc sau', () => setLater(isLater))
+    },
   }
 }
 
@@ -89,7 +104,7 @@ function OriginalLink({
   item,
   className,
   children = item.title,
-}: StoryProps & { className?: string; children?: string }) {
+}: StoryProps & { className: string; children?: string }) {
   const { setRead } = useMark(day, item)
   return (
     <a
@@ -105,46 +120,67 @@ function OriginalLink({
   )
 }
 
-function LaterButton({ day, item, className }: StoryProps & { className: string }) {
-  const { isLater, setLater } = useMark(day, item)
+function LaterButton({ day, item }: StoryProps) {
+  const { isLater, toggleLater } = useMark(day, item)
   return (
-    <button
-      type="button"
-      className={className}
-      aria-pressed={isLater}
-      onClick={() => setLater(!isLater)}
-    >
-      {isLater ? 'Đã để đọc sau' : 'Đọc sau'}
+    <button type="button" className="button" aria-pressed={isLater} onClick={toggleLater}>
+      <BookmarkIcon />
+      {isLater ? 'Đã lưu' : 'Đọc sau'}
     </button>
   )
 }
 
-/** Leaves the story for the job to learn from, like a pasted link. */
-function LessButton({ item, className }: { item: EditionItem; className: string }) {
-  const [{ inbox }, paper] = usePaper()
-  const { url, title } = item
-  const isLess = inbox.some((link) => link.url === url && link.want === 'less')
+function Bookmark({ day, item }: StoryProps) {
+  const { isLater, toggleLater } = useMark(day, item)
   return (
     <button
       type="button"
-      className={className}
-      aria-pressed={isLess}
-      onClick={() =>
-        void paper.changeInbox((links) =>
-          isLess ? removeLink(links, url) : addLink(links, { url, title, want: 'less' }),
-        )
-      }
+      className="bookmark"
+      aria-label={`Đọc sau: ${item.title}`}
+      aria-pressed={isLater}
+      onClick={toggleLater}
     >
-      {isLess ? 'Sẽ bớt tin kiểu này' : 'Bớt tin kiểu này'}
+      <BookmarkIcon />
+    </button>
+  )
+}
+
+const BookmarkIcon = () => (
+  <svg className="bookmark-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 3.5h12v17l-6-4.3-6 4.3Z" />
+  </svg>
+)
+
+/** Leaves the story for the job to learn from, like a pasted link. */
+function LessButton({ item }: { item: EditionItem }) {
+  const [{ inbox }, paper] = usePaper()
+  const showToast = useToast()
+  const { url, title } = item
+  const isLess = inbox.some((link) => link.url === url && link.want === 'less')
+  const setLess = (less: boolean) =>
+    void paper.changeInbox((links) =>
+      less ? addLink(links, { url, title, want: 'less' }) : removeLink(links, url),
+    )
+  const toggle = () => {
+    setLess(!isLess)
+    showToast(isLess ? 'Giữ tin kiểu này như cũ' : 'Từ sáng mai sẽ bớt tin kiểu này', () =>
+      setLess(isLess),
+    )
+  }
+  return (
+    <button type="button" className="button" aria-pressed={isLess} onClick={toggle}>
+      {isLess ? 'Sẽ bớt từ sáng mai' : 'Bớt tin kiểu này'}
     </button>
   )
 }
 
 /** Which papers ran it, and when. */
-function Origin({ item }: { item: EditionItem }) {
+function Origin({ day, item }: StoryProps) {
+  const { isRead } = useMark(day, item)
   return (
     <p className="small soft">
       {item.sourceName}, {formatTime(item.publishedAt)}
+      {isRead && ', đã đọc'}
       {item.alsoIn.map(({ sourceName, url }) => (
         <span key={url}>
           {' - '}

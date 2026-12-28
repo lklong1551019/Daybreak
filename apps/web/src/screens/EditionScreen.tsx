@@ -1,10 +1,8 @@
-import { type Day, type Edition, layOut, readingMinutes } from '@daybreak/domain'
+import { type Day, type Edition, layOut, readingMinutes, type TopicGroup } from '@daybreak/domain'
 import { formatDay, topicNames } from '../components/format.ts'
-import { CardStory, LeadStory, LineStory } from '../components/Story.tsx'
+import { LeadStory, MainStory, ShortStory } from '../components/Story.tsx'
 import { usePaper } from '../model/context.ts'
 import { routes } from '../model/routes.ts'
-
-const topicsBesideLead = 2
 
 /** Today's paper, or the newest there is. */
 export function TodayScreen() {
@@ -35,8 +33,7 @@ export function DayScreen({ day }: { day: Day }) {
 function EditionPage({ edition }: { edition: Edition }) {
   const { day, items } = edition
   const { lead, groups } = layOut(edition)
-  const beside = groups.slice(0, topicsBesideLead)
-  const below = groups.slice(topicsBesideLead)
+  const [beside, ...below] = groups
   return (
     <>
       <Masthead
@@ -46,29 +43,37 @@ function EditionPage({ edition }: { edition: Edition }) {
       <main className="section">
         <div className="front">
           {lead && <LeadStory day={day} item={lead} />}
-          <div className="side">
-            {beside.map((group) => (
-              <section key={group.topic}>
-                <h2 className="topic">{topicNames[group.topic]}</h2>
-                {group.items.map((item) => (
-                  <LineStory key={item.id} day={day} item={item} />
-                ))}
-              </section>
-            ))}
-          </div>
+          {beside && <TopicSection day={day} group={beside} />}
         </div>
         {below.length > 0 && (
-          <section className="columns" aria-label="Tin khác">
-            {below.flatMap(({ items }) =>
-              items.map((item) => <CardStory key={item.id} day={day} item={item} />),
-            )}
-          </section>
+          <div className="topics">
+            {below.map((group) => (
+              <TopicSection key={group.topic} day={day} group={group} />
+            ))}
+          </div>
         )}
       </main>
       <p className="end">
         Hết số báo. <a href={routes.week}>Xem 7 ngày qua</a>
       </p>
     </>
+  )
+}
+
+function TopicSection({ day, group: { topic, items } }: { day: Day; group: TopicGroup }) {
+  const [main, ...rest] = items
+  return (
+    <section>
+      <h2 className="topic">
+        {topicNames[topic]} <span className="small soft">{items.length} tin</span>
+      </h2>
+      <div className="stories">
+        {main && <MainStory day={day} item={main} />}
+        {rest.map((item) => (
+          <ShortStory key={item.id} day={day} item={item} />
+        ))}
+      </div>
+    </section>
   )
 }
 

@@ -21,7 +21,7 @@ struct SourcesScreen: View {
                 }
             }
             Block(title: "Từ khóa luôn ẩn") {
-                Text("Tin có một trong các từ này ở tiêu đề hoặc mô tả sẽ bị bỏ.").foregroundStyle(.secondary)
+                Text("Tin có một trong các từ này ở tiêu đề hoặc mô tả sẽ bị bỏ.").foregroundStyle(Theme.inkSoft)
                 WordList(label: "Thêm từ khóa", list: .hiddenKeywords)
             }
         }
@@ -38,7 +38,7 @@ private struct FeedForm: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TextField("Link RSS", text: $text, prompt: Text("Thêm nguồn bằng link RSS, https://"))
-                    .textFieldStyle(.roundedBorder)
+                    .paperField()
                     .onSubmit(add)
                 Picker("Chủ đề", selection: $topic) {
                     ForEach(Topic.allCases, id: \.self) { Text($0.name) }
@@ -48,7 +48,7 @@ private struct FeedForm: View {
                 Button("Thêm nguồn", action: add)
             }
             .frame(maxWidth: 640)
-            if !message.isEmpty { Text(message).font(Theme.small).foregroundStyle(.secondary) }
+            if !message.isEmpty { Text(message).font(Theme.small).foregroundStyle(Theme.inkSoft) }
         }
     }
 
@@ -87,14 +87,14 @@ private struct SourceRow: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(status).font(Theme.small).foregroundStyle(.secondary)
+                    Text(status).font(Theme.small).foregroundStyle(hasFailed ? Theme.warning : Theme.inkSoft)
                     if source.isAdded {
                         Button("Bỏ nguồn này") { paper.change(.sources(.remove(id: source.id))) }
                             .accessibilityLabel("Bỏ \(source.name)")
                     }
                 }
             }
-            Divider()
+            Rule()
         }
     }
 
@@ -114,11 +114,12 @@ private struct SourceRow: View {
         }
     }
 
+    private var report: RunReport.Source? { paper.contents.state.report?.sources.first { $0.id == source.id } }
+    private var hasFailed: Bool { source.enabled && report?.complete == false }
+
     private var status: String {
         guard source.enabled else { return "Đang tắt" }
-        guard let report = paper.contents.state.report?.sources.first(where: { $0.id == source.id }) else {
-            return "Chưa có trong lần chạy gần nhất"
-        }
+        guard let report else { return "Chưa có trong lần chạy gần nhất" }
         if report.complete { return "\(report.articles) tin trong số gần nhất" }
         return report.articles == 0 ? "Lần gần nhất không đọc được" : "\(report.articles) tin, có thể thiếu"
     }

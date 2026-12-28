@@ -16,7 +16,7 @@ struct WeekScreen: View {
                         }
                         .buttonStyle(.plain)
                         .pointerStyle(.link)
-                        Text("\(edition.items.count) tin").font(Theme.small).foregroundStyle(.secondary)
+                        Text("\(edition.items.count) tin").font(Theme.small).foregroundStyle(Theme.inkSoft)
                     }
                     .frame(width: 200, alignment: .leading)
                     VStack(alignment: .leading, spacing: 8) {
@@ -27,7 +27,7 @@ struct WeekScreen: View {
                     }
                     Spacer(minLength: 0)
                 }
-                Divider()
+                Rule()
             }
             if !paper.contents.unreadable.isEmpty {
                 let days = paper.contents.unreadable.map(\.short).joined(separator: ", ")
@@ -43,9 +43,9 @@ struct LaterScreen: View {
     var body: some View {
         let saved = paper.contents.editions.saved(paper.reader.reading)
         Page(title: "Đọc sau", detail: "Tin để dành cũng hết hạn sau 7 ngày, cùng với số báo của nó.") {
-            if saved.isEmpty { Text("Chưa có tin nào. Bấm \"Đọc sau\" ở một tin để để dành.") }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(saved.map { Story(day: $0.day, item: $0.item) }) { LineStory(story: $0) }
+            if saved.isEmpty { Text("Chưa có tin nào. Bấm dấu trang ở một tin để để dành.") }
+            StoryRows(stories: saved.map { Story(day: $0.day, item: $0.item) }) {
+                ShortStory(story: $0, font: Theme.savedStory)
             }
         }
     }

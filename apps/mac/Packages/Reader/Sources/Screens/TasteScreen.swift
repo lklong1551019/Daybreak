@@ -34,13 +34,13 @@ private struct LinkForm: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TextField("Link bài viết", text: $text, prompt: Text("Link bài viết, https://"))
-                    .textFieldStyle(.roundedBorder)
+                    .paperField()
                     .onSubmit { add(.more) }
-                Button("Thích kiểu này") { add(.more) }.buttonStyle(.borderedProminent)
+                Button("Thích kiểu này") { add(.more) }.buttonStyle(.paperPrimary)
                 Button("Bớt kiểu này") { add(.less) }
             }
             .frame(maxWidth: 640)
-            if !message.isEmpty { Text(message).font(Theme.small).foregroundStyle(.secondary) }
+            if !message.isEmpty { Text(message).font(Theme.small).foregroundStyle(Theme.inkSoft) }
         }
     }
 
@@ -65,7 +65,9 @@ private struct GuessCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(guess.want == .more ? "Có vẻ bạn thích" : "Có vẻ bạn muốn bớt").font(Theme.heading)
             Link("Đoán từ \(guess.title)", destination: guess.url.url)
-                .foregroundStyle(.secondary)
+                .buttonStyle(.plain)
+                .pointerStyle(.link)
+                .foregroundStyle(Theme.inkSoft)
                 .multilineTextAlignment(.leading)
             if guess.phrases.isEmpty {
                 Text("Trang này không đọc được hoặc có quá ít chữ để đoán.")
@@ -78,7 +80,7 @@ private struct GuessCard: View {
             HStack {
                 if !guess.phrases.isEmpty {
                     Button("Lưu vào gu", action: save)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.paperPrimary)
                         .disabled(right.isEmpty)
                 }
                 Button("Bỏ qua", action: close)
@@ -86,7 +88,7 @@ private struct GuessCard: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.accentSoft, in: .rect(cornerRadius: Theme.radius))
+        .background(Theme.accentSoft, in: .rect(cornerRadius: Theme.pictureRadius))
     }
 
     private var right: [String] { guess.phrases.filter { !wrong.contains($0) } }
@@ -119,7 +121,7 @@ private struct WaitingLink: View {
                 Text(link.title ?? link.url.text).lineLimit(2)
                 Text(link.want == .more ? "Thích kiểu này" : "Bớt kiểu này")
                     .font(Theme.small)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSoft)
             }
             Spacer()
             Button("Bỏ") { paper.change(.inbox(.remove(link.url))) }

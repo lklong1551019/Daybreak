@@ -14,7 +14,7 @@ let package = Package(
     targets: [
         .target(name: "Domain", path: "Domain/Sources"),
         .target(name: "Drive", dependencies: ["Domain"], path: "Drive/Sources"),
-        .target(name: "Reader", dependencies: ["Domain"], path: "Reader/Sources"),
+        .target(name: "Reader", dependencies: ["Domain"], path: "Reader/Sources", resources: [.process("Fonts")]),
         .target(name: "Updates", dependencies: ["Domain"], path: "Updates/Sources"),
         .testTarget(name: "DomainTests", dependencies: ["Domain"], path: "Domain/Tests"),
         .testTarget(name: "DriveTests", dependencies: ["Drive", "Domain"], path: "Drive/Tests"),

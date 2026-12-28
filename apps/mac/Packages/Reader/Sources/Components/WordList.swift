@@ -20,7 +20,7 @@ struct WordList: View {
                         .labelStyle(.iconOnly)
                         .buttonStyle(.plain)
                         .imageScale(.small)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSoft)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
@@ -28,10 +28,9 @@ struct WordList: View {
                 }
             }
             HStack {
-                TextField(label, text: $text, prompt: Text(label)).onSubmit(add)
+                TextField(label, text: $text, prompt: Text(label)).paperField().onSubmit(add)
                 Button("Thêm", action: add)
             }
-            .textFieldStyle(.roundedBorder)
             .frame(maxWidth: 420)
         }
     }

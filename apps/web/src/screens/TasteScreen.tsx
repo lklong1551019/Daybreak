@@ -120,7 +120,7 @@ function SuggestionCard({ suggestion }: { suggestion: Suggestion }) {
     close()
   }
   return (
-    <section className="card suggestion">
+    <section className="suggestion">
       <h2>{want === 'more' ? 'Có vẻ bạn thích' : 'Có vẻ bạn muốn bớt'}</h2>
       <p className="soft">
         Đoán từ{' '}

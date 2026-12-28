@@ -27,7 +27,9 @@ Bổ sung sau khi duyệt (28/12/2026):
 - App và web hiện ảnh của từng tin, tải thẳng từ báo khi xem, không lưu vào Drive. Android Developers Blog
   và Hacker News không có ảnh nên hiện dạng chữ.
 - App macOS có icon riêng và cửa sổ kiểm tra bản mới, cách cài như Tenure: `git pull && scripts/install-app.sh`.
-- Web: màu và chữ gom trong `apps/web/src/theme.css`; icon và theme mới đang được chọn riêng.
+- Icon "Chân trời dòng chữ", theme "Rạng đông": tím than và đỏ san hô, chữ Bitter và Be Vietnam Pro, sáng tối theo
+  hệ thống. Web gom trong `apps/web/src/theme.css`, Mac trong `Reader/Sources/Theme.swift`.
+- Tin có ba cỡ: tin đầu trang, tin chính mỗi chủ đề (có tóm tắt), tin ngắn (chỉ tiêu đề). Đổi gì cũng có Hoàn tác.
 - Google chỉ cho trình duyệt giữ đăng nhập một giờ, sau đó bấm một lần để tiếp tục.
 - Sau mỗi tính năng: dọn code, refactor, kiểm tra CVE và hiệu năng, cập nhật docs, rồi commit và push.
 

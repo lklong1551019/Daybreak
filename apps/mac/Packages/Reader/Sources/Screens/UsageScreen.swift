@@ -60,9 +60,9 @@ private struct Figure: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(Theme.small).foregroundStyle(.secondary)
+            Text(label).font(Theme.small).foregroundStyle(Theme.inkSoft)
             Text(value).font(Theme.figure)
-            Text(note).font(Theme.small).foregroundStyle(.secondary)
+            Text(note).font(Theme.small).foregroundStyle(Theme.inkSoft)
         }
         .accessibilityElement(children: .combine)
     }
@@ -72,23 +72,28 @@ private struct Figure: View {
 private struct TokenChart: View {
     let days: [DayUsage]
     @State private var picked: String?
+    /// About two points of the chart's height.
+    private static let gap = TokenUsage.dailyLimit / 100
 
     var body: some View {
         let shown = days.first { $0.day.short == picked } ?? days.last
         Block(title: "Token mỗi ngày") {
-            if let shown { Text(describe(shown)).foregroundStyle(.secondary).monospacedDigit() }
+            if let shown { Text(describe(shown)).foregroundStyle(Theme.inkSoft).monospacedDigit() }
             Chart {
                 ForEach(days) { day in
-                    bar(day, "Input", day.usage.inputTokens)
-                    bar(day, "Output", day.usage.outputTokens)
+                    let (input, output) = (day.usage.inputTokens, day.usage.outputTokens)
+                    bar(day, "Input", input, from: 0)
+                    // The gap keeps the two apart without their colors.
+                    bar(day, "Output", output, from: min(input + Self.gap, input + output))
+                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
                 }
                 RuleMark(y: .value("Token", TokenUsage.dailyLimit))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(Theme.inkSoft)
                     .annotation(position: .top, alignment: .trailing) {
                         Text("Daily limit \(TokenUsage.dailyLimit.asTokens)")
                             .font(Theme.small)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.inkSoft)
                     }
             }
             .chartForegroundStyleScale(["Input": Theme.input, "Output": Theme.output])
@@ -107,12 +112,18 @@ private struct TokenChart: View {
         }
     }
 
-    private func bar(_ day: DayUsage, _ kind: String, _ count: Int) -> some ChartContent {
-        BarMark(x: .value("Ngày", day.day.short), y: .value("Token", count), width: .ratio(0.55))
-            .foregroundStyle(by: .value("Loại", kind))
-            .opacity(picked == nil || picked == day.day.short ? 1 : 0.5)
-            .accessibilityLabel("\(day.day.short), \(kind)")
-            .accessibilityValue(count.asTokens)
+    private func bar(_ day: DayUsage, _ kind: String, _ count: Int, from start: Int) -> some ChartContent {
+        let end = kind == "Input" ? count : day.usage.tokens
+        return BarMark(
+            x: .value("Ngày", day.day.short),
+            yStart: .value("Token", start),
+            yEnd: .value("Token", end),
+            width: .ratio(0.4)
+        )
+        .foregroundStyle(by: .value("Loại", kind))
+        .opacity(picked == nil || picked == day.day.short ? 1 : 0.5)
+        .accessibilityLabel("\(day.day.short), \(kind)")
+        .accessibilityValue(count.asTokens)
     }
 
     private func describe(_ day: DayUsage) -> String {
@@ -138,7 +149,7 @@ private struct StepTable: View {
                 Text("Estimated cost")
             }
             .font(Theme.label)
-            Divider()
+            Rule()
             ForEach(steps, id: \.step) { step in
                 GridRow {
                     Text(Self.names[step.step] ?? step.step)
@@ -148,7 +159,7 @@ private struct StepTable: View {
                     Text(step.estimatedCostUsd.asUsd)
                 }
             }
-            Divider()
+            Rule()
             GridRow {
                 Text("Tổng")
                 Text(String(steps.reduce(0) { $0 + $1.requests }))

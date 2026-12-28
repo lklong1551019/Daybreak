@@ -1,24 +1,43 @@
-/* Every color and font of the web app. Nothing else in the app names one. */
-@import '@fontsource-variable/source-serif-4/opsz.css';
+/* Every color and font of the web app: the theme "Rạng đông". Nothing else in the app names one. */
+@import '@fontsource-variable/bitter/wght.css';
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
 
 :root {
-  color-scheme: light;
-  --paper: #ffffff;
-  --ink: #14181c;
-  --ink-soft: #4a535c;
-  --line: #dde2e6;
-  --control-line: #7b858e;
-  --accent: #0f6a62;
-  --accent-soft: #e4edeb;
-  --notice: #fdf3e7;
+  color-scheme: light dark;
+  --paper: light-dark(#f6f5fb, #15162b);
+  --surface: light-dark(#ffffff, #21223f);
+  --hover: light-dark(#ebeaf2, #24253a);
+  --ink: light-dark(#1f1d40, #eceafb);
+  --ink-soft: light-dark(#56547a, #acaacd);
+  --line: light-dark(#dcd9ea, #34355c);
+  --rule: light-dark(#1f1d40, #8a88b8);
+  --control-line: light-dark(#827fa6, #7875a3);
+  --accent: light-dark(#b3283f, #ff9a7d);
+  --accent-hover: light-dark(#be495d, #da8570);
+  --on-accent: light-dark(#ffffff, #15162b);
+  --accent-soft: light-dark(#fbdfdc, #47293b);
+  --on-accent-soft: light-dark(#94192f, #ffb9a3);
+  --warning: light-dark(#9a4a00, #f2b155);
   /* Chart colors, checked together for color blindness. */
-  --input: #00897b;
-  --output: #b45309;
+  --input: light-dark(#4a5bd0, #7d8cf0);
+  --output: light-dark(#d1553a, #e0704f);
+  --picture-opacity: 1;
 
-  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --serif: 'Bitter Variable', Georgia, serif;
   --sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --radius: 4px;
+
+  --radius: 22px;
+  --radius-picture: 14px;
+  --radius-row: 10px;
+
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --picture-opacity: 0.88;
+  }
 }

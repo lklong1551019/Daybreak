@@ -66,7 +66,7 @@ private struct PaperWindow: View {
         NavigationSplitView {
             List(Place.allCases, id: \.self, selection: $place) { place in
                 Label(place.name, systemImage: place.icon)
-                    .badge(place == .taste ? paper.guesses.count : 0)
+                    .badge(badge(place))
             }
             .navigationSplitViewColumnWidth(min: 160, ideal: 190, max: 260)
         } detail: {
@@ -74,6 +74,7 @@ private struct PaperWindow: View {
                 screen.navigationDestination(for: Day.self) { DayScreen(day: $0) }
             }
             .safeAreaInset(edge: .top, spacing: 0) { ProblemNotice() }
+            .overlay(alignment: .bottom) { ToastView() }
             .background(Theme.paper)
         }
         .onChange(of: place) { days = [] }
@@ -83,6 +84,14 @@ private struct PaperWindow: View {
                     .disabled(paper.isLoading)
                     .help("Lấy số báo mới nhất từ Google Drive")
             }
+        }
+    }
+
+    private func badge(_ place: Place) -> Int {
+        switch place {
+        case .later: paper.contents.editions.saved(paper.reader.reading).count
+        case .taste: paper.guesses.count
+        default: 0
         }
     }
 
