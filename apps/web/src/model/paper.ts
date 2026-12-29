@@ -40,7 +40,7 @@ export interface PaperView {
 }
 
 const staleMillis = 10 * 60_000
-/** The morning job starts at 6:03; there is nothing to look for before. */
+/** The morning job starts at about 6; there is nothing to look for before. */
 const comesOutAfterMillis = 6 * 60 * 60_000
 
 /** Loads the paper, and carries the reader's changes back to where it is stored. */

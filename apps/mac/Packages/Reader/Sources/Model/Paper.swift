@@ -8,7 +8,7 @@ import Observation
 @Observable
 public final class Paper {
     private static let staleAfter: TimeInterval = 10 * 60
-    /// The morning job starts at 6:03; there is nothing to look for before.
+    /// The morning job starts at about 6; there is nothing to look for before.
     private static let comesOutAfter: TimeInterval = 6 * 60 * 60
 
     /// Nil until `start` has looked.
