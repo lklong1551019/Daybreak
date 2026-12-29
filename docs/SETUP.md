@@ -85,9 +85,21 @@ when there is one (Xcode > Settings > Accounts > Manage Certificates), so macOS 
 app. If it asks for the "login" keychain password, that is the password of this Mac's user: choose
 **Always Allow**. Without a certificate, or with a new one, it asks again after an update.
 
-## 7. Go
+## 7. The timer
 
-Run the **Morning** workflow once by hand. After that it runs by itself at 6:03, then each hour until 10:03 as a fallback.
+GitHub's own schedule cannot be relied on: on 2026-12-29 it never ran. Google starts the job instead, even
+with every computer off.
 
-On a public repository GitHub turns the schedule off after 60 days without activity. Turn it back on
-under Actions > Morning.
+1. On GitHub, open Settings > Developer settings > Personal access tokens > Fine-grained tokens, and
+   generate one: only the `Daybreak` repository, the permission **Actions: Read and write**, nothing else,
+   and the longest expiration offered. It can start and stop runs, but not read secrets or change code.
+2. On https://script.google.com, make a new project and paste [google-timer.js](../scripts/google-timer.js)
+   over what is there.
+3. Under Project Settings > Script properties, add `GITHUB_TOKEN` with the token. Never put it in the code.
+4. In the editor choose the function `install` and press **Run**. Google warns that it has not verified the
+   app, since you just wrote it: Advanced > Go to the project.
+
+`install` also starts the job at once: look for a new **Morning** run under Actions. After that it starts at
+about 6, 7 and 8 am in Vietnam, and the later runs do nothing once the digest is out. GitHub's schedule stays
+as one more fallback. When a start fails, such as with an expired token, Google sends an email: make a new
+token and change `GITHUB_TOKEN`.

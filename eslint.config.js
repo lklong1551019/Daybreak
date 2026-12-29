@@ -33,6 +33,18 @@ export default tseslint.config(
       ],
     },
   },
+  // Pasted into Google Apps Script, which has no modules.
+  {
+    files: ['scripts/google-timer.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        PropertiesService: 'readonly',
+        ScriptApp: 'readonly',
+        UrlFetchApp: 'readonly',
+      },
+    },
+  },
   layer(
     ['packages/domain/**/*.ts'],
     ['@daybreak/*', 'node:*', 'zod', 'fast-xml-parser'],

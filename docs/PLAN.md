@@ -38,7 +38,7 @@ Bổ sung sau khi duyệt (28/12/2026):
 ## 2. Cách hoạt động
 
 ```
-                 6:03 sáng, GitHub Actions
+   khoảng 6:05 sáng, Google Apps Script gọi GitHub Actions
 RSS, HN  -->  gom -> lọc -> chấm điểm -> tóm tắt -> số báo  -->  Google Drive  -->  web, macOS
                             (Claude Code, gói Pro)      |             ^
                                                         +--> Zalo     +-- gu, nguồn tin, đã đọc
@@ -53,10 +53,12 @@ RSS, HN  -->  gom -> lọc -> chấm điểm -> tóm tắt -> số báo  -->  Go
 6. Ghi số báo lên Drive, rồi gửi Zalo.
 7. Xóa dữ liệu quá 7 ngày.
 
-**Dự phòng lúc 7:03, 8:03, 9:03 và 10:03** (sáng 29/12/2026 GitHub bỏ cả 6:03 lẫn 7:03): xem Drive trước. Số báo đã gửi thì thoát ngay, có số báo nhưng chưa gửi thì chỉ gửi,
-chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai lần.
+**Hẹn giờ trên Google, không dựa vào lịch của GitHub.** Ngày 29/12/2026 lịch GitHub không chạy lần nào, dù đủ mọi điều
+kiện trong tài liệu; nhiều người khác cũng gặp. `scripts/google-timer.js` gọi job lúc khoảng 6, 7 và 8 giờ. Lịch GitHub
+vẫn giữ làm dự phòng, 6:33 tới 10:33.
 
-**Vì sao 6:03 chứ không phải 6:00:** GitHub ghi rõ đầu giờ là lúc tải cao, job có thể trễ hoặc bị bỏ.
+**Chạy nhiều lần không sao:** job xem Drive trước. Số báo đã gửi thì chỉ dọn dẹp, có số báo nhưng chưa gửi thì chỉ gửi,
+chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai lần.
 
 ## 3. Stack
 
@@ -67,7 +69,7 @@ chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai 
 | macOS | Swift 6, SwiftUI, macOS 26 | Giống Tenure, không dùng thư viện ngoài |
 | LLM | Claude Code CLI, chế độ `-p`, khóa phiên bản | Chạy không có tool nào, output theo JSON Schema |
 | Lưu trữ | Google Drive, scope `drive.file` | App chỉ thấy file do chính nó tạo |
-| Chạy theo lịch | GitHub Actions, `timezone: Asia/Ho_Chi_Minh` | Ước tính vài trăm phút/tháng, gói Free có khoảng 2000 |
+| Chạy theo lịch | Google Apps Script gọi job trên GitHub Actions | Ước tính vài trăm phút/tháng, gói Free có khoảng 2000 |
 | Đăng web | GitHub Pages | Miễn phí với repo public, giống Tenure. Trang giới thiệu và privacy đã có trong `site/`, web app sẽ ở `/app/` |
 
 **Repo public:** ai cũng xem được code, docs và log của GitHub Actions. Token nằm trong Actions Secrets, còn tin và gu

@@ -12,7 +12,7 @@ state from a previous session and is not tracked in git.
 ## What this is
 
 A personal newspaper for one reader. A TypeScript job on GitHub Actions gathers yesterday's news
-at 6 am (fallbacks until 10 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
+at 6 am (Vietnam time, with fallbacks), saves an edition to Google Drive, and sends a digest over
 Zalo. A web app and a macOS app read the same files. Plan and decisions:
 [docs/PLAN.md](docs/PLAN.md).
 
@@ -125,8 +125,8 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
 3. **Google sign-ins expire after 7 days while the OAuth app is in "Testing".** Publish it, as
    in [docs/SETUP.md](docs/SETUP.md), then sign in again.
 4. **CI does not build the Mac app.** `scripts/verify.sh` builds it here.
-5. **GitHub stops the schedule after 60 days without activity** on a public repository. Turn it back
-   on under Actions > Morning.
+5. **GitHub's schedule cannot be relied on:** on 2026-12-29 it never ran. `scripts/google-timer.js`, pasted
+   into Google Apps Script, starts the job. After a change to it, paste it again.
 6. **Claude Code is pinned in two workflows,** `morning.yml` and `probe.yml`: change both. Its `--bare`
    mode ignores the Pro token, and it refuses a JSON Schema that has `$schema`.
 7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.
