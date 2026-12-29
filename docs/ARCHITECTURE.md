@@ -36,16 +36,16 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 3. Save the edition, then `sendDigest`: the top 5, at most 2 per paper, each with its link.
 4. Save the job state.
 5. `learnTaste`: read up to 8 links waiting in the inbox and guess what they say about the reader.
-   This runs at 7 am too, and a failure waits for the next run.
+   This runs at the later hours too, and a failure waits for the next run.
 6. `purgeOldData`.
 
-| What fails                       | What happens                                            |
-| -------------------------------- | ------------------------------------------------------- |
-| One feed                         | Logged; the rest goes out                               |
-| Every feed, Drive, or Zalo       | The run fails, GitHub emails, 7 am tries again          |
-| Zalo refuses the wording         | Sent again without summaries, then as a bare notice     |
-| Claude, in any way               | Ranked by rules, with the papers' own descriptions      |
-| Zalo, after the edition is saved | 7 am sends the saved edition; Claude is not asked again |
+| What fails                       | What happens                                                     |
+| -------------------------------- | ---------------------------------------------------------------- |
+| One feed                         | Logged; the rest goes out                                        |
+| Every feed, Drive, or Zalo       | The run fails, GitHub emails, the next hour tries again          |
+| Zalo refuses the wording         | Sent again without summaries, then as a bare notice              |
+| Claude, in any way               | Ranked by rules, with the papers' own descriptions               |
+| Zalo, after the edition is saved | The next hour sends the saved edition; Claude is not asked again |
 
 ## Claude
 

@@ -77,7 +77,7 @@ describe('runMorning', () => {
     expect(ports.messenger.sent[0]).not.toContain('[Video]')
   })
 
-  test('the 7 am run sends nothing again, but still cleans up', async () => {
+  test('a later run sends nothing again, but still cleans up', async () => {
     const ports = morning({ digestDay: today, days: ['2026-12-20', today] })
     await runMorning(ports)
     expect(ports.messenger.sent).toEqual([])
@@ -136,14 +136,14 @@ describe('runMorning', () => {
     expect(ports.log.lines.join()).not.toContain('private')
   })
 
-  test('with no news it fails and marks nothing, so 7 am tries again', async () => {
+  test('with no news it fails and marks nothing, so the next run tries again', async () => {
     const ports = morning({ articles: [] })
     await expect(runMorning(ports)).rejects.toThrow(NoNewsError)
     expect(ports.state.current).toEqual({})
     expect(ports.editions.saved.size).toBe(0)
   })
 
-  test('7 am sends the edition 6 am saved, without paying for it again', async () => {
+  test('a later run sends the edition already saved, without paying for it again', async () => {
     const offline = { messageLimit: 2000, send: () => Promise.reject(new Error('offline')) }
     const ports = { ...morning(), model: new FakeModel(() => ({})) }
     await expect(runMorning({ ...ports, messenger: offline })).rejects.toThrow('offline')
@@ -154,7 +154,7 @@ describe('runMorning', () => {
     expect(ports.messenger.sent).toHaveLength(1)
   })
 
-  test('a failed send keeps the edition and leaves the digest for 7 am', async () => {
+  test('a failed send keeps the edition and leaves the digest for the next run', async () => {
     const ports = {
       ...morning(),
       messenger: { messageLimit: 2000, send: () => Promise.reject(new Error('offline')) },

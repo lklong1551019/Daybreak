@@ -1,4 +1,4 @@
-# The morning job. 7 am is the fallback: it sends only if 6 am did not.
+# The morning job. The later hours are fallbacks: they send only if no earlier run did, and GitHub can skip any one.
 # Off the hour, because GitHub delays or drops runs at busy times such as 6:00 sharp.
 name: Morning
 
@@ -6,14 +6,17 @@ on:
   schedule:
     - cron: '3 6 * * *'
       timezone: Asia/Ho_Chi_Minh
-    - cron: '3 7 * * *'
+    - cron: '3 7-10 * * *'
+      timezone: Asia/Ho_Chi_Minh
+    # Once, to see whether the schedule works at all; remove after 2026-12-29.
+    - cron: '33 10 29 12 *'
       timezone: Asia/Ho_Chi_Minh
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A late 6 am run finishes before the 7 am one looks at its result.
+# A late run finishes before the next one looks at its result.
 concurrency:
   group: morning
   cancel-in-progress: false

@@ -12,7 +12,7 @@ state from a previous session and is not tracked in git.
 ## What this is
 
 A personal newspaper for one reader. A TypeScript job on GitHub Actions gathers yesterday's news
-at 6 am (fallback 7 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
+at 6 am (fallbacks until 10 am, Vietnam time), saves an edition to Google Drive, and sends a digest over
 Zalo. A web app and a macOS app read the same files. Plan and decisions:
 [docs/PLAN.md](docs/PLAN.md).
 
@@ -29,7 +29,7 @@ an abnormal number of days and a file with an unreadable day is left alone. Neve
 job uses `main`.
 
 **The digest goes out once a day.** State is saved after sending: a crash repeats a digest, never
-loses one. The 7 am run only cleans up when 6 am succeeded.
+loses one. A later run only cleans up when an earlier one succeeded.
 
 **Every item links to its original source.** A link is never cut; an item is never split.
 

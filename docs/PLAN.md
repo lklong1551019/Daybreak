@@ -15,7 +15,7 @@ Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 | Nguồn khác | Android Developers Blog, blog.google, 9to5Google, Android Authority, Hacker News |
 | Chủ đề | Android/mobile, AI/công nghệ, chính trị lớn, thế giới, khoa học |
 | LLM | Sonnet 5.6, effort medium, chạy bằng token gói Claude Pro của bạn |
-| Lịch | 6 giờ sáng, dự phòng 7 giờ (giờ Việt Nam) |
+| Lịch | 6 giờ sáng, dự phòng mỗi giờ từ 7 tới 10 giờ (giờ Việt Nam) |
 | Dữ liệu | Chỉ giữ 7 ngày, cũ hơn thì xóa hẳn, không qua thùng rác |
 | Repo | Public (đổi từ private, 28/12/2026) |
 | Tin Zalo | Mỗi tin có link mở bài gốc |
@@ -50,7 +50,7 @@ RSS, HN  -->  gom -> lọc -> chấm điểm -> tóm tắt -> số báo  -->  Go
 6. Ghi số báo lên Drive, rồi gửi Zalo.
 7. Xóa dữ liệu quá 7 ngày.
 
-**Dự phòng lúc 7 giờ:** xem Drive trước. Số báo đã gửi thì thoát ngay, có số báo nhưng chưa gửi thì chỉ gửi,
+**Dự phòng lúc 7:03, 8:03, 9:03 và 10:03** (sáng 29/12/2026 GitHub bỏ cả 6:03 lẫn 7:03): xem Drive trước. Số báo đã gửi thì thoát ngay, có số báo nhưng chưa gửi thì chỉ gửi,
 chưa có gì thì chạy lại từ đầu. Nhờ vậy không tốn token hai lần.
 
 **Vì sao 6:03 chứ không phải 6:00:** GitHub ghi rõ đầu giờ là lúc tải cao, job có thể trễ hoặc bị bỏ.
@@ -123,7 +123,7 @@ bằng Swift.
 | Loại | Kiểm tra gì |
 |---|---|
 | Unit, `domain` | Bỏ trùng, chọn ngày theo giờ Việt Nam, hạn mức chủ đề, cắt tin 2000 ký tự, mốc xóa 7 ngày, estimated cost |
-| Unit, `application` | Từng use case với port giả: Zalo lỗi, hết token, dự phòng 7 giờ không gửi trùng |
+| Unit, `application` | Từng use case với port giả: Zalo lỗi, hết token, lần dự phòng không gửi trùng |
 | Adapter | RSS mẫu thật đã lưu, phản hồi giả của Drive, Zalo, Claude. Không gọi mạng |
 | Contract | TypeScript và Swift đọc cùng một bộ file mẫu và ra cùng kết quả |
 | Web | Component test với Testing Library, cộng vài test Playwright cho luồng chính |

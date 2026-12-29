@@ -10,7 +10,7 @@ reader's taste, saves the edition to Google Drive, and sends the top five over Z
 - **Seven days only**: older editions are permanently deleted from Drive.
 - **Claude as the editor**: it picks the stories and sums them up in Vietnamese, on the reader's own Pro
   plan, within 100,000 tokens a day. Without it, the paper still comes out.
-- **No server**: GitHub Actions runs the job, with a second try at 7 am.
+- **No server**: GitHub Actions runs the job, with more tries each hour until 10 am.
 - **Private data stays private**: news and taste live in Drive, tokens in GitHub secrets.
 
 | Part                                                  | State |

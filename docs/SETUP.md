@@ -86,7 +86,7 @@ certificate: `CODE_SIGN_IDENTITY = Apple Development` in `apps/mac/Config/Local.
 
 ## 7. Go
 
-Run the **Morning** workflow once by hand. After that it runs by itself at 6:03 and 7:03.
+Run the **Morning** workflow once by hand. After that it runs by itself at 6:03, then each hour until 10:03 as a fallback.
 
 On a public repository GitHub turns the schedule off after 60 days without activity. Turn it back on
 under Actions > Morning.
