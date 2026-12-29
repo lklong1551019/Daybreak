@@ -131,7 +131,9 @@ export class MemorySuggestions implements SuggestionStore {
   }
 }
 
-export const fixedArticles = (text = ''): ArticleReader => ({ read: async () => text })
+export const fixedArticles = (text = '', imageUrl?: string): ArticleReader => ({
+  read: async () => ({ text, ...(imageUrl === undefined ? {} : { imageUrl }) }),
+})
 
 export const fixedSettings = (settings: Settings = defaultSettings) => ({
   load: async () => settings,

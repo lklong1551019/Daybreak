@@ -1,7 +1,7 @@
 import { type Article, type RankedStory, type Summary, tidySummary } from '@daybreak/domain'
 import { z } from 'zod'
 import type { MeteredModel } from './meteredModel.ts'
-import type { ArticleReader } from './ports.ts'
+import type { ArticlePage } from './ports.ts'
 
 const batchSize = 6
 const articleLimit = 4000
@@ -18,11 +18,11 @@ export interface NewsSummaries {
   readonly unreadable: ReadonlySet<string>
 }
 
-/** Reads each article and has the model sum it up. What fails is reported and left out. */
+/** Has the model sum up each article from its page. What fails is reported and left out. */
 export async function summarizeNews(
   model: MeteredModel,
-  articles: ArticleReader,
   stories: readonly RankedStory[],
+  pages: ReadonlyMap<string, ArticlePage>,
   onProblem: (error: unknown) => void,
 ): Promise<NewsSummaries> {
   const summaries = new Map<string, Summary>()
@@ -30,7 +30,7 @@ export async function summarizeNews(
   for (let start = 0; start < stories.length; start += batchSize) {
     const batch = stories.slice(start, start + batchSize).map(({ article }) => article)
     try {
-      for (const { id, readable, ...words } of await summarize(model, articles, batch)) {
+      for (const { id, readable, ...words } of await summarize(model, batch, pages)) {
         const summary = tidySummary(words)
         if (!readable) unreadable.add(id)
         else if (summary) summaries.set(id, summary)
@@ -44,13 +44,12 @@ export async function summarizeNews(
 
 async function summarize(
   model: MeteredModel,
-  articles: ArticleReader,
   batch: readonly Article[],
+  pages: ReadonlyMap<string, ArticlePage>,
 ): Promise<(Summary & { id: string; readable: boolean })[]> {
-  const texts = await Promise.all(batch.map(({ url }) => articles.read(url)))
   const prompt = batch
-    .map(({ title, description }, index) => {
-      const text = texts[index]?.slice(0, articleLimit) || description
+    .map(({ id, title, description }, index) => {
+      const text = pages.get(id)?.text.slice(0, articleLimit) || description
       return `### ${index + 1}. ${title}\n${text}`
     })
     .join('\n\n')

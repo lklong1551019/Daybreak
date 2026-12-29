@@ -38,12 +38,13 @@ interface Situation {
   count?: number
   records?: UsageRecord[]
   text?: string
+  imageUrl?: string
   taste?: Taste
 }
 
 async function build(
   reply: (request: ModelRequest) => unknown,
-  { count = 8, records = [], text = '', taste = defaultSettings.taste }: Situation = {},
+  { count = 8, records = [], text = '', imageUrl, taste = defaultSettings.taste }: Situation = {},
 ) {
   const model = new FakeModel(reply)
   const usage = new MemoryUsage(records)
@@ -52,7 +53,12 @@ async function build(
     stories(count),
     taste,
     { day: today, newsDay: '2026-12-27' },
-    { clock, log, articles: fixedArticles(text), model: new MeteredModel(model, usage, clock) },
+    {
+      clock,
+      log,
+      articles: fixedArticles(text, imageUrl),
+      model: new MeteredModel(model, usage, clock),
+    },
   )
   return { items: edition.items, requests: model.requests, usage, log }
 }
@@ -78,6 +84,16 @@ describe('buildEdition with a model', () => {
     const unread = await build(reply)
     expect(unread.requests[1]!.prompt).toContain('### 1. Tin 3\nMô tả 3.')
     expect(unread.items[0]!.summary).toBe('Mô tả 3.')
+  })
+
+  test("takes the page's picture when the feed had none", async () => {
+    const imageUrl = 'https://example.com/shared.jpg'
+    const wall = { ...summary(1), readable: false }
+    const { items } = await build(
+      (request) => (isRanking(request) ? { picks: fivePicks } : { summaries: [wall] }),
+      { imageUrl },
+    )
+    expect(items.map((item) => item.imageUrl)).toEqual([...Array(4).fill(imageUrl), undefined])
   })
 
   test('a page that tells nothing goes last, with the description instead of a summary', async () => {

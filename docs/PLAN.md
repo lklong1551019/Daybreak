@@ -24,8 +24,8 @@ Mock: https://claude.ai/artifact/XdjtMzv1BFqo3qVY5RxiyV
 Bổ sung sau khi duyệt (28/12/2026):
 
 - Tên app và repo: **Daybreak**. Tin Zalo để plain text.
-- App và web hiện ảnh của từng tin, tải thẳng từ báo khi xem, không lưu vào Drive. Android Developers Blog
-  và Hacker News không có ảnh nên hiện dạng chữ.
+- App và web hiện ảnh của từng tin, tải thẳng từ báo khi xem, không lưu vào Drive. Nguồn không
+  kèm ảnh (Android Developers Blog, Hacker News) thì job lấy ảnh đại diện trong trang bài gốc, nếu trang có.
 - App macOS có icon riêng và cửa sổ kiểm tra bản mới, cách cài như Tenure: `git pull && scripts/install-app.sh`.
 - Icon "Chân trời dòng chữ", theme "Rạng đông": tím than và đỏ san hô, chữ Bitter và Be Vietnam Pro, sáng tối theo
   hệ thống. Web gom trong `apps/web/src/theme.css`, Mac trong `Reader/Sources/Theme.swift`.

@@ -38,10 +38,10 @@ async function guess(
   { model, articles }: LearnPorts,
   batch: readonly TasteLink[],
 ): Promise<Suggestion[]> {
-  const texts = await Promise.all(batch.map(({ url }) => articles.read(url)))
+  const pages = await Promise.all(batch.map(({ url }) => articles.read(url)))
   const prompt = batch
     .map(({ url, title = '' }, index) => {
-      const text = texts[index]?.slice(0, articleLimit) || '(the page could not be read)'
+      const text = pages[index]?.text.slice(0, articleLimit) || '(the page could not be read)'
       return `### ${index + 1}. ${title}\n${url}\n${text}`
     })
     .join('\n\n')

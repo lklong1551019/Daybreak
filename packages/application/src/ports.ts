@@ -36,9 +36,16 @@ export interface FeedReader {
   read(source: Source, window: TimeWindow): Promise<FeedResult>
 }
 
-/** Reads the text of an article. Empty when the page cannot be read, never an exception. */
+/** Reads the page of an article. The text is empty when that fails, never an exception. */
 export interface ArticleReader {
-  read(url: string): Promise<string>
+  read(url: string): Promise<ArticlePage>
+}
+
+export interface ArticlePage {
+  /** Empty when the page could not be read. */
+  readonly text: string
+  /** The picture the page gives for sharing it. */
+  readonly imageUrl?: string
 }
 
 export interface EditionStore {
