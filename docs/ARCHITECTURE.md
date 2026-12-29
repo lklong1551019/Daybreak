@@ -28,11 +28,16 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 
 ## The morning run
 
+`scripts/google-timer.js`, in the reader's Google account, asks GitHub to start the **Morning** workflow at
+about 6, 7 and 8 am. GitHub's own schedule tries too, at 6:33 to 10:33, but cannot be relied on. The job
+does not care who started it: the state in Drive says what is already done.
+
 1. `collectNews`: read every enabled section, keep yesterday's articles (Vietnam time), drop
    labels such as "[Video]" from titles, drop hidden topics and keywords, group one story told by
    several papers.
 2. `buildEdition`: `rankNews` has Claude score up to 150 titles in one request. Keep 12, at most 4 per
-   topic. `summarizeNews` reads those 12 articles and sums them up in Vietnamese, 6 to a request.
+   topic, and read their pages. `summarizeNews` sums them up in Vietnamese, 6 to a request. A story with no
+   picture in its feed gets the one its page names for sharing.
 3. Save the edition, then `sendDigest`: the top 5, at most 2 per paper, each with its link.
 4. Save the job state.
 5. `learnTaste`: read up to 8 links waiting in the inbox and guess what they say about the reader.
@@ -41,6 +46,7 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 
 | What fails                       | What happens                                                     |
 | -------------------------------- | ---------------------------------------------------------------- |
+| The timer on Google              | Google emails; the later hours and GitHub's schedule try again   |
 | One feed                         | Logged; the rest goes out                                        |
 | Every feed, Drive, or Zalo       | The run fails, GitHub emails, the next hour tries again          |
 | Zalo refuses the wording         | Sent again without summaries, then as a bare notice              |

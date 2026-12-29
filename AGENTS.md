@@ -51,19 +51,19 @@ older build would misread needs a new `version`.
 
 ## Layout
 
-| Path                   | Role                                                     |
-| ---------------------- | -------------------------------------------------------- |
-| `packages/domain`      | Rules: days, filter, dedupe, rank, digest, retention     |
-| `packages/application` | Use cases and ports                                      |
-| `packages/contracts`   | Drive file formats, with fixtures shared by every app    |
-| `packages/adapters/*`  | One module per outside service                           |
-| `apps/job`             | Morning job, probes, sign-in helpers                     |
-| `apps/web`             | The paper in the browser, on GitHub Pages under `/app/`  |
-| `apps/mac`             | The paper on the Mac, readable offline; update window    |
-| `.github/workflows`    | CI, morning schedule, probes, Pages                      |
-| `site/`                | Home page and privacy policy, on GitHub Pages            |
-| `scripts/`             | Checks, git hooks, release, install, changelog, app icon |
-| `releases.json`        | Release notes the macOS app reads from GitHub            |
+| Path                   | Role                                                    |
+| ---------------------- | ------------------------------------------------------- |
+| `packages/domain`      | Rules: days, filter, dedupe, rank, digest, retention    |
+| `packages/application` | Use cases and ports                                     |
+| `packages/contracts`   | Drive file formats, with fixtures shared by every app   |
+| `packages/adapters/*`  | One module per outside service                          |
+| `apps/job`             | Morning job, probes, sign-in helpers                    |
+| `apps/web`             | The paper in the browser, on GitHub Pages under `/app/` |
+| `apps/mac`             | The paper on the Mac, readable offline; update window   |
+| `.github/workflows`    | CI, morning schedule, probes, Pages                     |
+| `site/`                | Home page and privacy policy, on GitHub Pages           |
+| `scripts/`             | Checks, git hooks, release, install, timer on Google    |
+| `releases.json`        | Release notes the macOS app reads from GitHub           |
 
 Every module has a `README.md` (Owns, Must not, Tests). The pre-commit hook rejects one without.
 
@@ -126,7 +126,7 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
    in [docs/SETUP.md](docs/SETUP.md), then sign in again.
 4. **CI does not build the Mac app.** `scripts/verify.sh` builds it here.
 5. **GitHub's schedule cannot be relied on:** on 2026-12-29 it never ran. `scripts/google-timer.js`, pasted
-   into Google Apps Script, starts the job. After a change to it, paste it again.
+   into Google Apps Script, starts the job. After a change to it, paste it again and run `install`.
 6. **Claude Code is pinned in two workflows,** `morning.yml` and `probe.yml`: change both. Its `--bare`
    mode ignores the Pro token, and it refuses a JSON Schema that has `$schema`.
 7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.

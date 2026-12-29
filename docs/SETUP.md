@@ -87,8 +87,8 @@ app. If it asks for the "login" keychain password, that is the password of this 
 
 ## 7. The timer
 
-GitHub's own schedule cannot be relied on: on 2026-12-29 it never ran. Google starts the job instead, even
-with every computer off.
+A small script on Google starts the job each morning, even with every computer off. How it works, how to
+check it and how to stop it: [scripts/README.md](../scripts/README.md#the-timer-on-google).
 
 1. On GitHub, open Settings > Developer settings > Personal access tokens > Fine-grained tokens, and
    generate one: only the `Daybreak` repository, the permission **Actions: Read and write**, nothing else,
@@ -100,6 +100,5 @@ with every computer off.
    app, since you just wrote it: Advanced > Go to the project.
 
 `install` also starts the job at once: look for a new **Morning** run under Actions. After that it starts at
-about 6, 7 and 8 am in Vietnam, and the later runs do nothing once the digest is out. GitHub's schedule stays
-as one more fallback. When a start fails, such as with an expired token, Google sends an email: make a new
-token and change `GITHUB_TOKEN`.
+about 6, 7 and 8 am in Vietnam. Put the token's last day in a calendar: a new one goes in `GITHUB_TOKEN`, and
+the script stays as it is.
