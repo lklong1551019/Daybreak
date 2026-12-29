@@ -24,6 +24,12 @@
   --input: light-dark(#4a5bd0, #7d8cf0);
   --output: light-dark(#d1553a, #e0704f);
   --picture-opacity: 1;
+  /* The drawing where a story has no picture: the app icon, the same in light and dark. */
+  --dusk: #1f2158;
+  --glow-far: #383079;
+  --glow-near: #74408a;
+  --sun: #ff8a5c;
+  --print: #ffffff;
 
   --serif: 'Bitter Variable', Georgia, serif;
   --sans: 'Be Vietnam Pro', system-ui, sans-serif;

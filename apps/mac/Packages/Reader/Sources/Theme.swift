@@ -23,6 +23,13 @@ enum Theme {
     static let input = Color(light: 0x4A5BD0, dark: 0x7D8CF0)
     static let output = Color(light: 0xD1553A, dark: 0xE0704F)
 
+    // The drawing where a story has no picture: the app icon, the same in light and dark.
+    static let dusk = Color(light: 0x1F2158, dark: 0x1F2158)
+    static let glowFar = Color(light: 0x383079, dark: 0x383079)
+    static let glowNear = Color(light: 0x74408A, dark: 0x74408A)
+    static let sun = Color(light: 0xFF8A5C, dark: 0xFF8A5C)
+    static let print = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+
     static let nameplate = serif(64, .bold)
     static let title = serif(40, .bold)
     static let lead = serif(46, .bold)

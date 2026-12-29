@@ -30,6 +30,8 @@ Bổ sung sau khi duyệt (28/12/2026):
 - Icon "Chân trời dòng chữ", theme "Rạng đông": tím than và đỏ san hô, chữ Bitter và Be Vietnam Pro, sáng tối theo
   hệ thống. Web gom trong `apps/web/src/theme.css`, Mac trong `Reader/Sources/Theme.swift`.
 - Tin có ba cỡ: tin đầu trang, tin chính mỗi chủ đề (có tóm tắt), tin ngắn (chỉ tiêu đề). Đổi gì cũng có Hoàn tác.
+- Tin đầu trang và tin chính không có ảnh thì hiện hình mặt trời mọc như icon.
+- App và web tải lại khi quay lại sau 10 phút. Để mở yên thì từ 6 giờ cứ 10 phút xem Drive một lần tới khi có báo hôm nay.
 - Google chỉ cho trình duyệt giữ đăng nhập một giờ, sau đó bấm một lần để tiếp tục.
 - Sau mỗi tính năng: dọn code, refactor, kiểm tra CVE và hiệu năng, cập nhật docs, rồi commit và push.
 

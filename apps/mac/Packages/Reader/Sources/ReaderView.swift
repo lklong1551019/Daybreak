@@ -50,7 +50,10 @@ public struct ReaderView: View {
         .background(Theme.paper)
         .tint(Theme.accent)
         .environment(paper)
-        .task { await paper.start() }
+        .task {
+            await paper.start()
+            await paper.keepLooking()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await paper.loadIfStale() } }
         }

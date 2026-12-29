@@ -8,6 +8,7 @@ import {
   type ReadingChange,
   type ReadingMark,
   type Source,
+  startOfDay,
   type Suggestion,
   type Taste,
   type TasteLink,
@@ -39,6 +40,8 @@ export interface PaperView {
 }
 
 const staleMillis = 10 * 60_000
+/** The morning job starts at 6:03; there is nothing to look for before. */
+const comesOutAfterMillis = 6 * 60 * 60_000
 
 /** Loads the paper, and carries the reader's changes back to where it is stored. */
 export class Paper extends Observable<PaperView> {
@@ -104,6 +107,14 @@ export class Paper extends Observable<PaperView> {
   async reloadIfStale(): Promise<void> {
     if (this.get().status !== 'ready') return
     if (this.now().getTime() - this.loadedAt > staleMillis) await this.load()
+  }
+
+  /** For a page left open: looks for today's paper until it is there. */
+  async loadIfDue(): Promise<void> {
+    const now = this.now()
+    const today = dayOf(now)
+    const isOut = now.getTime() - startOfDay(today).getTime() >= comesOutAfterMillis
+    if (isOut && !this.get().editions.some(({ day }) => day === today)) await this.load()
   }
 
   mark(change: ReadingChange): Promise<void> {

@@ -8,6 +8,8 @@ import Observation
 @Observable
 public final class Paper {
     private static let staleAfter: TimeInterval = 10 * 60
+    /// The morning job starts at 6:03; there is nothing to look for before.
+    private static let comesOutAfter: TimeInterval = 6 * 60 * 60
 
     /// Nil until `start` has looked.
     public private(set) var isSignedIn: Bool?
@@ -110,6 +112,21 @@ public final class Paper {
     /// For when the reader comes back to an app left open.
     public func loadIfStale() async {
         if now().timeIntervalSince(loadedAt) > Self.staleAfter { await load() }
+    }
+
+    /// For an app left open: looks for today's paper until it is there. Sooner after a failure, as when
+    /// the Mac wakes before its network does.
+    func keepLooking(sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) async {
+        while true {
+            do { try await sleep(problem == nil ? .seconds(600) : .seconds(60)) } catch { return }
+            await loadIfDue()
+        }
+    }
+
+    func loadIfDue() async {
+        let today = Day(containing: now())
+        let isOut = now().timeIntervalSince(today.start) >= Self.comesOutAfter
+        if isOut, !contents.editions.contains(where: { $0.day == today }) { await load() }
     }
 
     func change(_ change: ReaderChange) {

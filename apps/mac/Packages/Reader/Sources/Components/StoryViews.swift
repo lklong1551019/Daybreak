@@ -13,7 +13,7 @@ struct LeadStory: View {
     var body: some View {
         let isLess = paper.wantsLess(story)
         VStack(alignment: .leading, spacing: 14) {
-            Picture(address: story.item.imageUrl, pixels: 1600, isFaded: paper.mark(story).read)
+            Picture(address: story.item.imageUrl, pixels: 1600, keepsPlace: true, isFaded: paper.mark(story).read)
             HStack(spacing: 8) {
                 Tag(text: "Tin đầu trang", isStrong: true)
                 Tag(text: story.item.topic.name)
@@ -57,10 +57,13 @@ struct MainStory: View {
                 ? AnyLayout(HStackLayout(alignment: .top, spacing: 20))
                 : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             layout {
-                if story.item.imageUrl != nil {
-                    Picture(address: story.item.imageUrl, isZoomed: isHovered, isFaded: paper.mark(story).read)
-                        .frame(width: isBeside ? 220 : nil)
-                }
+                Picture(
+                    address: story.item.imageUrl,
+                    keepsPlace: true,
+                    isZoomed: isHovered,
+                    isFaded: paper.mark(story).read
+                )
+                .frame(width: isBeside ? 220 : nil)
                 VStack(alignment: .leading, spacing: 8) {
                     Headline(story: story, font: Theme.story, isHovered: isHovered)
                     if !story.item.summary.isEmpty {

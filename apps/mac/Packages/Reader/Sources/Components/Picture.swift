@@ -54,11 +54,13 @@ actor PictureLoader: PictureSource {
     }
 }
 
-/// Fills the width it is given. Without a picture, or when it fails, it takes no room.
+/// Fills the width it is given. Without a picture, or when it fails, it takes no room unless it keeps its place.
 struct Picture: View {
     let address: WebAddress?
     var ratio: CGFloat = 16 / 9
     var pixels = 800
+    /// Shows a drawing when there is no picture.
+    var keepsPlace = false
     /// While the story is pointed at.
     var isZoomed = false
     /// Once the story is read.
@@ -71,26 +73,55 @@ struct Picture: View {
     @State private var hasFailed = false
 
     var body: some View {
-        if let address, !hasFailed {
+        let isMissing = address == nil || hasFailed
+        if !isMissing || keepsPlace {
             Theme.accentSoft
                 .aspectRatio(ratio, contentMode: .fit)
                 .overlay {
-                    if let image {
-                        Image(decorative: image, scale: 1)
-                            .resizable()
-                            .scaledToFill()
-                            .scaleEffect(isZoomed && !reduceMotion ? 1.035 : 1)
-                            .animation(.smooth(duration: 0.45), value: isZoomed)
+                    Group {
+                        if isMissing {
+                            Sunrise()
+                        } else if let image {
+                            Image(decorative: image, scale: 1).resizable().scaledToFill()
+                        }
                     }
+                    .scaleEffect(isZoomed && !reduceMotion ? 1.035 : 1)
+                    .animation(.smooth(duration: 0.45), value: isZoomed)
                 }
                 .clipShape(.rect(cornerRadius: Theme.pictureRadius))
                 .opacity(isFaded ? 0.6 : Theme.pictureOpacity(colorScheme))
                 .animation(.easeOut(duration: 0.22), value: isFaded)
                 .accessibilityHidden(true)
                 .task(id: address) {
+                    guard let address else { return }
                     image = await pictures.load(address, width: pixels)
                     hasFailed = image == nil && !Task.isCancelled
                 }
+        }
+    }
+}
+
+/// The app icon as a picture: the sun rises out of the lines of the paper. Drawn for 160 x 90.
+private struct Sunrise: View {
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.dusk))
+            context.scaleBy(x: size.width / 160, y: size.width / 160)
+            for (radius, color) in [(46, Theme.glowFar), (36, Theme.glowNear), (26, Theme.sun)] as [(CGFloat, Color)] {
+                var half = Path()
+                half.addArc(
+                    center: CGPoint(x: 80, y: 58),
+                    radius: radius,
+                    startAngle: .degrees(180),
+                    endAngle: .zero,
+                    clockwise: false
+                )
+                context.fill(half, with: .color(color))
+            }
+            for (width, y) in [(80, 64), (56, 75)] as [(CGFloat, CGFloat)] {
+                let line = CGRect(x: 80 - width / 2, y: y, width: width, height: 6)
+                context.fill(Path(roundedRect: line, cornerRadius: 3), with: .color(Theme.print))
+            }
         }
     }
 }

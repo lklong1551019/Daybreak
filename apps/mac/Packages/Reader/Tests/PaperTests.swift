@@ -135,6 +135,30 @@ struct PaperTests {
         #expect(paper.problem == .offline && paper.today == today.adding(1))
     }
 
+    @Test func looksForTodaysPaperOnlyWhileItIsMissing() async {
+        let clock = Mutex(today.start.addingTimeInterval(7 * 60 * 60))
+        let paper = Paper(
+            account: DemoAccount(),
+            library: library,
+            snapshots: snapshots,
+            now: { clock.withLock { $0 } }
+        )
+        await paper.start()
+        await library.fail(.offline)
+        await paper.loadIfDue()
+        #expect(paper.problem == nil, "today's paper is here")
+        clock.withLock { $0 += 22 * 60 * 60 }
+        await paper.loadIfDue()
+        #expect(paper.problem == nil, "5 am is too early")
+        clock.withLock { $0 += 2 * 60 * 60 }
+        var waits: [Duration] = []
+        await paper.keepLooking { wait in
+            waits.append(wait)
+            if waits.count == 2 { throw CancellationError() }
+        }
+        #expect(paper.problem == .offline && waits == [.seconds(600), .seconds(60)])
+    }
+
     @Test func confirmingAGuessTeachesTheTaste() async throws {
         let paper = await open()
         let guess = try #require(paper.guesses.first)

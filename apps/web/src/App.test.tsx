@@ -48,14 +48,39 @@ describe('today', () => {
     expect(await screen.findByText(/Số báo hôm nay chưa ra/)).toBeTruthy()
   })
 
-  test('a picture that fails to load goes away', async () => {
+  test('a picture that fails gives way to the drawing, or to nothing on a short story', async () => {
     open()
     await screen.findByRole('link', { name: 'Mở bài gốc' })
-    const before = document.querySelectorAll('img').length
-    const [first] = document.querySelectorAll('img')
-    expect(first!.getAttribute('referrerpolicy')).toBe('no-referrer')
-    fireEvent.error(first!)
-    expect(document.querySelectorAll('img')).toHaveLength(before - 1)
+    for (const [story, drawings] of [
+      ['.lead', 1],
+      ['.short', 0],
+    ] as const) {
+      const picture = document.querySelector(`${story} img`)!
+      expect(picture.getAttribute('referrerpolicy')).toBe('no-referrer')
+      const parent = picture.closest('article')!
+      fireEvent.error(picture)
+      expect(parent.querySelectorAll('img')).toHaveLength(0)
+      expect(parent.querySelectorAll('.sunrise')).toHaveLength(drawings)
+    }
+  })
+
+  test('a page left open loads the paper once it is out', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const { editions } = await demoLibrary(now).editions.loadAll()
+      let isOut = false
+      const loadAll = async () => ({
+        editions: isOut ? editions : editions.slice(1),
+        unreadable: [],
+      })
+      open(routes.today, { editions: { loadAll } })
+      await screen.findByText(/Số báo hôm nay chưa ra/)
+      isOut = true
+      vi.advanceTimersByTime(10 * 60_000)
+      await vi.waitFor(() => expect(screen.queryByText(/Số báo hôm nay chưa ra/)).toBeNull())
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

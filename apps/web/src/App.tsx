@@ -22,6 +22,8 @@ const screenNames: Readonly<Record<Screen, string>> = {
   usage: 'Token',
 }
 
+const lookEveryMillis = 10 * 60_000
+
 interface AppProps {
   readonly paper: Paper
   readonly session: Session
@@ -32,7 +34,12 @@ export function App({ paper, session }: AppProps) {
   const { status } = useSyncExternalStore(paper.subscribe, paper.get)
 
   useEffect(() => {
-    if (signIn === 'signedIn') void paper.load()
+    if (signIn !== 'signedIn') return
+    void paper.load()
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void paper.loadIfDue()
+    }, lookEveryMillis)
+    return () => clearInterval(timer)
   }, [paper, signIn])
 
   useEffect(() => {

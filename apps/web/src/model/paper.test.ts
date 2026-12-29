@@ -75,6 +75,24 @@ describe('Paper', () => {
     expect(paper.get().editions).toHaveLength(7)
   })
 
+  test('looks for the paper of the day only while it is missing', async () => {
+    let time = new Date('2026-12-28T01:00:00Z')
+    let loads = 0
+    const { editions } = demoLibrary(now)
+    const counted = { loadAll: () => (loads++, editions.loadAll()) }
+    const { paper } = open({ editions: counted }, () => time)
+    await paper.load()
+    await paper.loadIfDue()
+    expect(loads).toBe(1)
+    time = new Date('2026-12-28T22:00:00Z') // 5 am the next day: too early
+    await paper.loadIfDue()
+    expect(loads).toBe(1)
+    time = new Date('2026-12-28T23:10:00Z')
+    await paper.loadIfDue()
+    await paper.loadIfDue()
+    expect(loads).toBe(3)
+  })
+
   test('reloads only when the page was left open for a while', async () => {
     let time = now.getTime()
     let loads = 0

@@ -7,6 +7,9 @@ days and numbers are written, pictures, and `Theme`, the only place that names a
 are those of `apps/web/src/theme.css`: change both. `Fonts` holds Bitter and Be Vietnam Pro with their Open
 Font Licenses. `Demo` is an invented paper for `--demo` and the tests.
 
+`Paper` loads again when the reader comes back after ten minutes. Left open, it looks every ten minutes from
+6 am until today's paper is there.
+
 **Must not**: know about Drive or Google; it asks an `Account`, a `Library`, and a `SnapshotStore`. Rank or
 reorder news. Send a cookie or a referrer to a paper.
 

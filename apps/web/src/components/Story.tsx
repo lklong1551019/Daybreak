@@ -14,7 +14,7 @@ export function LeadStory({ day, item }: StoryProps) {
   const { readClass } = useMark(day, item)
   return (
     <article className={`lead ${readClass}`}>
-      <Picture url={item.imageUrl} />
+      <Picture url={item.imageUrl} keepsPlace />
       <p className="row">
         <span className="tag strong">Tin đầu trang</span>
         <span className="tag">{topicNames[item.topic]}</span>
@@ -43,7 +43,7 @@ export function MainStory({ day, item }: StoryProps) {
   const { readClass } = useMark(day, item)
   return (
     <article className={`story main ${readClass}`}>
-      <Picture url={item.imageUrl} />
+      <Picture url={item.imageUrl} keepsPlace />
       <div className="text">
         <h3>
           <OriginalLink day={day} item={item} className="headline" />

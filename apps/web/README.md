@@ -25,6 +25,9 @@ npm run web           # http://localhost:5173/Daybreak/app/?demo needs no accoun
 npm run web:e2e
 ```
 
+The page loads again when the reader comes back after ten minutes. Left open, it looks every ten minutes from
+6 am until today's paper is there.
+
 To sign in locally, put `VITE_GOOGLE_CLIENT_ID=<web client id>` in `apps/web/.env.local`; see
 [docs/SETUP.md](../../docs/SETUP.md#5-web-app).
 
