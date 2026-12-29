@@ -34,8 +34,14 @@ export async function buildEdition(
   let ranked: RankedStory[] | undefined
   if (model) ranked = await rankNews(model, stories, taste).catch((error) => void warn(error))
   const best = selectBest(ranked ?? rankByRules(stories, taste))
-  const summaries = model ? await summarizeNews(model, articles, best, warn) : undefined
-  if (model)
-    log.info(`${ranked ? 'ranked by the model' : 'ranked by rules'}, ${summaries?.size} summaries`)
-  return makeEdition(days.day, days.newsDay, clock.now(), best, summaries)
+  if (!model) return makeEdition(days.day, days.newsDay, clock.now(), best)
+
+  const { summaries, unreadable } = await summarizeNews(model, articles, best, warn)
+  log.info(
+    `ranked by ${ranked ? 'the model' : 'rules'}, ${summaries.size} summaries, ${unreadable.size} unreadable`,
+  )
+  // Nobody has checked what an unreadable page says, so it never leads the paper.
+  const isReadable = ({ article }: RankedStory) => !unreadable.has(article.id)
+  const ordered = [...best.filter(isReadable), ...best.filter((story) => !isReadable(story))]
+  return makeEdition(days.day, days.newsDay, clock.now(), ordered, summaries)
 }

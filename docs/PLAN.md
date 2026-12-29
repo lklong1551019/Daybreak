@@ -46,7 +46,8 @@ RSS, HN  -->  gom -> lọc -> chấm điểm -> tóm tắt -> số báo  -->  Go
 2. Gom tin, giữ tin có giờ đăng trong ngày hôm qua (0h-24h giờ Việt Nam), bỏ trùng.
 3. Loại bằng luật: nguồn đã tắt, từ khóa ẩn. Bước này không tốn token.
 4. Sonnet chấm điểm tiêu đề và mô tả, tối đa 150 tin, trong một request.
-5. Tải nội dung 12 bài điểm cao nhất, Sonnet tóm tắt.
+5. Tải nội dung 12 bài điểm cao nhất, Sonnet tóm tắt. Trang không đọc được (X, trang bắt đăng nhập) xuống cuối, không có
+   tóm tắt.
 6. Ghi số báo lên Drive, rồi gửi Zalo.
 7. Xóa dữ liệu quá 7 ngày.
 

@@ -53,7 +53,8 @@ To add a source type, write an adapter that implements `FeedReader` and list it 
 of 100,000 tokens, counting what the request is likely to need. After it, it saves the usage and checks
 the answer's shape. A normal morning takes 3 requests and about 40,000 tokens, and one more request when links wait.
 
-Claude never supplies a link: a summary holding one is dropped.
+Claude never supplies a link: a summary holding one is dropped. It also says when a page told nothing, such
+as a login or a page that needs JavaScript: that story gets no summary and goes last.
 
 ## Files in Drive
 

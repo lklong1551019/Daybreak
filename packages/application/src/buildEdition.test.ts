@@ -27,7 +27,12 @@ const stories = (count: number): Story[] =>
 
 const pick = (n: number, score = 5, topic = 'tech') => ({ n, score, topic, reason: `Lý do ${n}` })
 const fivePicks = [pick(3, 9), pick(1, 8), pick(2, 7), pick(5, 6, 'world'), pick(4, 5, 'world')]
-const summary = (n: number) => ({ n, brief: `Câu ${n}.`, summary: `Tóm tắt ${n}.` })
+const summary = (n: number) => ({
+  n,
+  readable: true,
+  brief: `Câu ${n}.`,
+  summary: `Tóm tắt ${n}.`,
+})
 
 interface Situation {
   count?: number
@@ -73,6 +78,18 @@ describe('buildEdition with a model', () => {
     const unread = await build(reply)
     expect(unread.requests[1]!.prompt).toContain('### 1. Tin 3\nMô tả 3.')
     expect(unread.items[0]!.summary).toBe('Mô tả 3.')
+  })
+
+  test('a page that tells nothing goes last, with the description instead of a summary', async () => {
+    const wall = { ...summary(1), readable: false, summary: 'Trang chỉ báo chưa bật JavaScript.' }
+    const { items } = await build((request) =>
+      isRanking(request)
+        ? { picks: fivePicks }
+        : { summaries: [wall, ...[2, 3, 4, 5].map(summary)] },
+    )
+    expect(items.map(({ title }) => title)).toEqual(['Tin 1', 'Tin 2', 'Tin 5', 'Tin 4', 'Tin 3'])
+    expect(items.at(-1)).toMatchObject({ summary: 'Mô tả 3.' })
+    expect(items.at(-1)).not.toHaveProperty('brief')
   })
 
   test('ignores numbers it made up, repeats, and hidden topics', async () => {
