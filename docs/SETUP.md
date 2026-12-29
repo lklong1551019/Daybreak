@@ -80,9 +80,10 @@ work from GitHub: a paper can block foreign addresses.
 3. Run `scripts/install-app.sh`, then sign in with the Google account that holds the "Daybreak" folder,
    and leave the Drive box ticked.
 
-The sign-in stays in the login keychain. macOS may ask for permission after an update, since an app signed
-for one Mac only looks new each time; choose **Always Allow**. To avoid the question, sign with your own
-certificate: `CODE_SIGN_IDENTITY = Apple Development` in `apps/mac/Config/Local.xcconfig`.
+The sign-in stays in the login keychain. The script signs with this Mac's "Apple Development" certificate
+when there is one (Xcode > Settings > Accounts > Manage Certificates), so macOS knows an update as the same
+app. If it asks for the "login" keychain password, that is the password of this Mac's user: choose
+**Always Allow**. Without a certificate, or with a new one, it asks again after an update.
 
 ## 7. Go
 

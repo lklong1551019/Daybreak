@@ -8,7 +8,8 @@ git pull && scripts/install-app.sh
 
 This builds the app from the current commit, checks its signature and sandbox, quits the running
 copy, and installs to `/Applications`. The app is signed for this Mac only, so each Mac builds its
-own. No Apple account is needed.
+own. An Apple Development certificate is used when there is one, so that updates keep the sign-in without a
+question; it is not required.
 
 The app checks for newer builds every 12 hours, and on **Daybreak > Kiểm tra bản mới...**. The window
 shows what changed and the command above. It reads

@@ -9,9 +9,11 @@ protocol TokenStore: Sendable {
 }
 
 /// The login keychain: encrypted, on this Mac only. The newer data protection keychain needs an Apple
-/// team, which an app signed for one Mac does not have. macOS may ask once after an update, because
-/// it sees a new build as another app.
+/// profile, which an app built for one Mac does not have. Only the build that made an item may delete it,
+/// but any build may write over it, so an updated app does that.
 struct KeychainTokenStore: TokenStore {
+    private static let signedOut = "signed-out"
+
     let service: String
 
     func load() -> String? {
@@ -21,19 +23,22 @@ struct KeychainTokenStore: TokenStore {
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess, let data = result as? Data
         else { return nil }
-        return String(data: data, encoding: .utf8)
+        let token = String(data: data, encoding: .utf8)
+        return token == Self.signedOut ? nil : token
     }
 
     func save(_ token: String) -> Bool {
-        delete()
-        var attributes = item
-        attributes[kSecAttrLabel] = "Daybreak - Google Drive"
-        attributes[kSecValueData] = Data(token.utf8)
-        return SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess
+        let value = [kSecValueData: Data(token.utf8)]
+        let status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
+        guard status == errSecItemNotFound else { return status == errSecSuccess }
+        let label = [kSecAttrLabel: "Daybreak - Google Drive"] as [CFString: Any]
+        let new = item.merging(label) { $1 }.merging(value) { $1 }
+        return SecItemAdd(new as CFDictionary, nil) == errSecSuccess
     }
 
     func delete() {
-        SecItemDelete(item as CFDictionary)
+        let status = SecItemDelete(item as CFDictionary)
+        if status != errSecSuccess, status != errSecItemNotFound { _ = save(Self.signedOut) }
     }
 
     private var item: [CFString: Any] {

@@ -31,9 +31,21 @@ xcodebuild -project apps/mac/Daybreak.xcodeproj -scheme Daybreak -configuration 
   -derivedDataPath "$out" ${settings[@]+"${settings[@]}"} build >"$out/build.log" 2>&1 \
   || { grep -E 'error:' "$out/build.log" | head -20 >&2; fail "xcodebuild; full log in $out/build.log"; }
 
+# Signed again here, since Xcode wants a team in every package target and lets debuggers read the app's memory.
+# The same certificate each time makes an update the same app to macOS, so the keychain does not ask again.
+signer=$(security find-identity -v -p codesigning | awk '/"Apple Development: / {print $2; exit}')
+[ -n "$signer" ] || echo "no Apple Development certificate: macOS will ask for the keychain password after each update"
+rights=$out/entitlements.plist
+codesign -d --entitlements - --xml "$app" >"$rights" 2>/dev/null
+plutil -remove 'com\.apple\.security\.get-task-allow' "$rights" >/dev/null 2>&1 || true
+codesign --force --sign "${signer:--}" --options runtime --entitlements "$rights" "$app" 2>>"$out/build.log" \
+  || fail "codesign; full log in $out/build.log"
+
 codesign --verify --strict --deep "$app" || fail "signature does not verify"
 codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q com.apple.security.app-sandbox \
   || fail "the app is not sandboxed"
+! codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q get-task-allow \
+  || fail "a debugger could read the app's memory"
 id=$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
 build=$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")
 echo "built $id $build"

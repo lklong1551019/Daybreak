@@ -130,7 +130,8 @@ npm run morning:dry-run -- --claude   # the same with Claude: about 40,000 token
 6. **Claude Code is pinned in two workflows,** `morning.yml` and `probe.yml`: change both. Its `--bare`
    mode ignores the Pro token, and it refuses a JSON Schema that has `$schema`.
 7. **The Claude token lasts one year.** When it expires the paper still comes out, ranked by rules.
-8. **The Mac app is signed ad-hoc,** so the data protection keychain refuses it. The
-   sign-in is in the login keychain, and macOS may ask once after an update.
+8. **The Mac app has no provisioning profile,** so the data protection keychain refuses it. The sign-in is
+   in the login keychain, and `install-app.sh` signs each build with the same certificate, or macOS would ask
+   for the keychain password after each update. Only the build that made a keychain item may delete it.
 9. **Never size SwiftUI content by its own measured width.** It draws itself forever and hangs the app.
    Measure the scroll view, or write a `Layout`, as `EditionScreen` does.
