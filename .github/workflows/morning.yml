@@ -4,13 +4,11 @@ name: Morning
 
 on:
   schedule:
-    - cron: '3 6 * * *'
-      timezone: Asia/Ho_Chi_Minh
-    - cron: '3 7-10 * * *'
-      timezone: Asia/Ho_Chi_Minh
-    # Once, to see whether the schedule works at all; remove after 2026-12-29.
-    - cron: '33 10 29 12 *'
-      timezone: Asia/Ho_Chi_Minh
+    # In UTC: 6:03, then 7:03 to 10:03, in Vietnam. With `timezone` set, GitHub never ran it on 2026-12-29.
+    - cron: '3 23 * * *'
+    - cron: '3 0-3 * * *'
+    # To see whether UTC works: 11:17, 11:37 and 11:57 in Vietnam. Remove after 2026-12-29.
+    - cron: '17,37,57 4 29 12 *'
   workflow_dispatch:
 
 permissions:
